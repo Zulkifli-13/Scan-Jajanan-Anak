@@ -188,20 +188,39 @@
           <p class="text-[10px] text-slate-400 mt-1">Membantu AI mengenali jenis produk jika merek tidak terlihat di foto komposisi</p>
         </div>
 
-        <!-- Hidden Native Camera/File Input (tanpa capture paksa agar kamera & galeri HP berjalan stabil) -->
-        <input type="file" id="imageInput" accept="image/*" class="hidden" />
+        <!-- Dua Input Terpisah agar di HP bisa langsung memilih Mode Kamera (Scan) atau Galeri (Upload) -->
+        <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden" />
+        <input type="file" id="galleryInput" accept="image/*" class="hidden" />
 
         <!-- Upload Dropzone / Preview Area -->
-        <div id="uploadDropzone" onclick="document.getElementById('imageInput').click()" class="cursor-pointer rounded-2xl border-2 border-dashed border-sage-500/50 bg-sage-50/60 hover:bg-sage-50 transition p-5 text-center relative overflow-hidden">
-          <!-- Empty State -->
-          <div id="emptyUploadState" class="space-y-2 py-2">
-            <div class="w-12 h-12 rounded-2xl bg-sage-500 text-white mx-auto flex items-center justify-center shadow-md">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
-              </svg>
+        <div id="uploadDropzone" class="rounded-2xl border-2 border-dashed border-sage-500/50 bg-sage-50/60 transition p-4 text-center relative overflow-hidden">
+          <!-- Empty State dengan 2 Tombol Pilihan Mode -->
+          <div id="emptyUploadState" class="space-y-3 py-1">
+            <p class="text-xs font-semibold text-slate-600">Pilih cara memasukkan foto komposisi:</p>
+            <div class="grid grid-cols-2 gap-2.5">
+              <!-- Tombol 1: Mode Scan / Kamera Langsung -->
+              <button type="button" onclick="document.getElementById('cameraInput').click()" class="py-3.5 px-3 rounded-2xl bg-sage-600 hover:bg-sage-700 active:scale-[0.98] text-white shadow-md transition flex flex-col items-center justify-center gap-1.5">
+                <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center">
+                  <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" />
+                  </svg>
+                </div>
+                <span class="text-xs font-extrabold">Scan Kamera</span>
+                <span class="text-[10px] text-emerald-100 leading-tight">Foto langsung</span>
+              </button>
+
+              <!-- Tombol 2: Mode Upload / Pilih dari Galeri -->
+              <button type="button" onclick="document.getElementById('galleryInput').click()" class="py-3.5 px-3 rounded-2xl bg-white hover:bg-cream-100 active:scale-[0.98] text-slate-800 border-2 border-sage-500/40 shadow-sm transition flex flex-col items-center justify-center gap-1.5">
+                <div class="w-9 h-9 rounded-xl bg-sage-100 text-sage-700 flex items-center justify-center">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+                  </svg>
+                </div>
+                <span class="text-xs font-extrabold text-sage-800">Upload Galeri</span>
+                <span class="text-[10px] text-slate-500 leading-tight">Pilih dari HP</span>
+              </button>
             </div>
-            <p class="text-sm font-bold text-slate-800">Ambil Foto / Unggah Kemasan</p>
-            <p class="text-xs text-slate-500 max-w-[240px] mx-auto">Ketuk untuk membuka kamera HP atau pilih foto komposisi dari galeri</p>
           </div>
 
           <!-- Preview State -->
@@ -432,9 +451,9 @@
           updateAllergyLabel();
         });
       });
-
-      // Image upload & client-side compression
-      document.getElementById('imageInput').addEventListener('change', handleImageUpload);
+      // Image upload & client-side compression (Mode Scan Kamera & Mode Upload Galeri)
+      document.getElementById('cameraInput').addEventListener('change', handleImageUpload);
+      document.getElementById('galleryInput').addEventListener('change', handleImageUpload);
 
       // Analyze uploaded image button
       document.getElementById('btnAnalyze').addEventListener('click', analyzeUploadedImage);
@@ -546,7 +565,8 @@
     function clearSelectedImage(event) {
       if (event) event.stopPropagation();
       state.compressedBase64 = null;
-      document.getElementById('imageInput').value = '';
+      document.getElementById('cameraInput').value = '';
+      document.getElementById('galleryInput').value = '';
       document.getElementById('imagePreview').src = '';
       document.getElementById('previewUploadState').classList.add('hidden');
       document.getElementById('emptyUploadState').classList.remove('hidden');
