@@ -3,8 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CekJajan Anak — Pemindai Komposisi & Gizi Snack</title>
+  <title>CekJajan Anak v1.0.0 — Pemindai Komposisi Snack</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <!-- Memuat file database terpisah -->
+  <script src="./database.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -38,14 +41,6 @@
       font-family: 'Inter', sans-serif;
       background-color: #F3F5F2;
     }
-    /* Custom scrollbar for horizontal demo cards */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
     @keyframes scanLine {
       0% { top: 8%; opacity: 0.2; }
       50% { top: 88%; opacity: 1; }
@@ -63,102 +58,57 @@
 
     <!-- Top App Header -->
     <header class="bg-gradient-to-br from-sage-600 via-sage-500 to-teal-600 text-white px-5 pt-5 pb-6 rounded-b-3xl shadow-md relative z-10">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <div class="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center shadow-inner border border-white/30">
-            <!-- Friendly Apple / Magnifier SVG Icon -->
-            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center shadow-inner border border-white/30">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg font-extrabold tracking-tight leading-none">CekJajan Anak</h1>
+            <span class="text-[10px] font-bold tracking-wider bg-amber-300 text-amber-950 px-2 py-0.5 rounded-full">v1.0.0</span>
           </div>
-          <div>
-            <div class="flex items-center gap-2">
-              <h1 class="text-lg font-extrabold tracking-tight leading-none">CekJajan Anak</h1>
-              <span class="text-[10px] font-semibold uppercase tracking-wider bg-amber-300 text-amber-950 px-2 py-0.5 rounded-full">AI Gizi</span>
-            </div>
-            <p class="text-xs text-emerald-50 mt-1">Pindai komposisi kemasan sebelum si kecil ngemil</p>
-          </div>
+          <p class="text-xs text-emerald-50 mt-1">Pindai komposisi kemasan sebelum si kecil ngemil</p>
         </div>
-
-        <!-- Optional Personal API Key Toggle Button -->
-        <button type="button" id="btnToggleApiDrawer" onclick="toggleApiKeyDrawer()" title="Gunakan API Key Pribadi (Opsional)" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-[11px] font-bold flex items-center gap-1 transition">
-          <span>🔑</span>
-          <span id="apiKeyStatusBadge">API</span>
-        </button>
-      </div>
-
-      <!-- Optional Personal API Key Collapsible Drawer -->
-      <div id="apiKeyDrawer" class="hidden mt-3.5 p-3.5 rounded-2xl bg-black/25 backdrop-blur-md border border-white/20 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <label for="customApiKeyInput" class="text-[11px] font-bold text-white uppercase tracking-wider">
-            Gemini API Key Pribadi (Opsional)
-          </label>
-          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-amber-200 hover:underline">
-            Dapatkan Key ↗
-          </a>
-        </div>
-        <div class="flex gap-1.5">
-          <input
-            type="password"
-            id="customApiKeyInput"
-            placeholder="Tempel AIzaSy... dari Google AI Studio"
-            class="flex-1 min-w-0 px-3 py-2 rounded-xl text-xs text-slate-900 bg-white placeholder:text-slate-400 focus:outline-none"
-          />
-          <button type="button" onclick="saveCustomApiKey()" class="px-3 py-2 rounded-xl bg-amber-300 hover:bg-amber-400 text-amber-950 text-xs font-extrabold transition shrink-0">
-            Simpan
-          </button>
-          <button type="button" id="btnResetApiKey" onclick="resetCustomApiKey()" class="hidden px-2.5 py-2 rounded-xl bg-white/20 hover:bg-white/30 text-white text-xs font-bold transition shrink-0" title="Kembali ke API bawaan">
-            Reset
-          </button>
-        </div>
-        <p id="apiKeyModeHint" class="text-[10px] text-emerald-100 leading-relaxed">
-          Kosongkan untuk memakai API bawaan aplikasi. Isi jika ingin memakai kuota API Key pribadi Anda.
-        </p>
       </div>
 
       <!-- Navigation Tabs -->
       <div class="mt-5 grid grid-cols-2 gap-2 bg-black/15 p-1 rounded-2xl backdrop-blur-sm">
-        <button id="tabScan" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-white text-sage-700 shadow-sm transition flex items-center justify-center gap-1.5">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
-            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" />
-          </svg>
-          Pindai Snack
+        <button id="tabScan" type="button" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-white text-sage-700 shadow-sm transition flex items-center justify-center gap-1.5">
+          <span>📸</span>
+          <span>Cek Label</span>
         </button>
-        <button id="tabHistory" class="py-2.5 px-3 rounded-xl text-xs font-semibold text-white/90 hover:text-white transition flex items-center justify-center gap-1.5">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          Riwayat (<span id="historyCountBadge">0</span>)
+        <button id="tabHistory" type="button" class="py-2.5 px-3 rounded-xl text-xs font-semibold text-white/90 hover:text-white transition flex items-center justify-center gap-1.5">
+          <span>🕒</span>
+          <span>Riwayat (<span id="historyCountBadge">0</span>)</span>
         </button>
       </div>
     </header>
 
-    <!-- Toast Notification Banner (Replaces alert) -->
+    <!-- Toast Notification Banner -->
     <div id="toastBanner" class="hidden mx-4 mt-3 px-4 py-3 rounded-2xl bg-slate-800 text-white text-xs font-medium shadow-lg flex items-center justify-between gap-2 transition-all">
       <span id="toastMessage">Pesan notifikasi</span>
-      <button onclick="hideToast()" class="text-slate-400 hover:text-white font-bold px-1">✕</button>
+      <button type="button" onclick="hideToast()" class="text-slate-300 hover:text-white font-bold px-1">✕</button>
     </div>
 
-    <!-- MAIN VIEW 1: SCANNER & REPORT -->
+    <!-- MAIN VIEW 1: CEK LABEL SNACK -->
     <main id="viewScan" class="flex-1 px-4 pt-4 pb-10 space-y-4">
 
-      <!-- Card 1: Profil Anak -->
-      <section class="bg-white rounded-3xl p-4 shadow-sm border border-cream-200">
-        <div class="flex items-center justify-between mb-3">
-          <div class="flex items-center gap-2">
-            <span class="w-7 h-7 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center text-sm">👶</span>
-            <div>
-              <h2 class="text-sm font-bold text-slate-800">Profil Si Kecil</h2>
-              <p class="text-[11px] text-slate-500">Batas gula, garam & alergi disesuaikan otomatis</p>
-            </div>
+      <!-- 1. Profil Si Kecil -->
+      <section class="bg-white rounded-3xl p-4 shadow-sm border border-cream-200 space-y-3.5">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center text-sm">👶</span>
+          <div>
+            <h2 class="text-sm font-bold text-slate-800">Profil Si Kecil</h2>
+            <p class="text-[11px] text-slate-500">Batas gula, garam & alergi disesuaikan otomatis</p>
           </div>
         </div>
 
-        <!-- Rentang Usia -->
-        <div class="mb-3.5">
+        <!-- Rentang Usia Anak -->
+        <div>
           <label class="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Rentang Usia Anak</label>
-          <div class="grid grid-cols-3 gap-2" id="ageGroupContainer">
+          <div class="grid grid-cols-3 gap-2" id="ageSelectorContainer">
             <button type="button" data-age="1-3 Tahun" class="age-btn py-2.5 px-2 rounded-2xl text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-600 hover:border-sage-500 transition">
               1–3 Tahun
             </button>
@@ -171,7 +121,7 @@
           </div>
         </div>
 
-        <!-- Filter Alergi -->
+        <!-- Riwayat Alergi -->
         <div>
           <div class="flex items-center justify-between mb-1.5">
             <label class="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider">Riwayat Alergi (Opsional)</label>
@@ -197,19 +147,17 @@
         </div>
       </section>
 
-      <!-- Card 2: Input Foto Komposisi & Demo -->
+      <!-- 2. Scan / Upload Foto & Komposisi -->
       <section class="bg-white rounded-3xl p-4 shadow-sm border border-cream-200 space-y-3.5">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <span class="w-7 h-7 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-sm">📸</span>
-            <div>
-              <h2 class="text-sm font-bold text-slate-800">Foto Komposisi Kemasan</h2>
-              <p class="text-[11px] text-slate-500">Pastikan tulisan komposisi & nilai gizi terbaca</p>
-            </div>
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-sm">🔍</span>
+          <div>
+            <h2 class="text-sm font-bold text-slate-800">Pindai Komposisi Kemasan</h2>
+            <p class="text-[11px] text-slate-500">Foto label komposisi atau ketik langsung di bawah</p>
           </div>
         </div>
 
-        <!-- Optional Product Name Input -->
+        <!-- Input Nama Produk (Opsional) -->
         <div>
           <label for="productNameInput" class="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
             Nama Produk / Merek (Opsional)
@@ -220,86 +168,103 @@
             placeholder="Contoh: Biskuit Susu Marie / Chiki Keju..."
             class="w-full px-3.5 py-2.5 rounded-2xl text-xs font-medium text-slate-800 bg-slate-50 border border-slate-200 focus:outline-none focus:border-sage-500 focus:bg-white transition placeholder:text-slate-400"
           />
-          <p class="text-[10px] text-slate-400 mt-1">Membantu AI mengenali jenis produk jika merek tidak terlihat di foto komposisi</p>
         </div>
 
-        <!-- Dua Input Terpisah agar di HP bisa langsung memilih Mode Kamera (Scan) atau Galeri (Upload) -->
+        <!-- Tombol Scan Kamera & Upload Galeri -->
         <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden" />
         <input type="file" id="galleryInput" accept="image/*" class="hidden" />
 
-        <!-- Upload Dropzone / Preview Area -->
-        <div id="uploadDropzone" class="rounded-2xl border-2 border-dashed border-sage-500/50 bg-sage-50/60 transition p-4 text-center relative overflow-hidden">
-          <!-- Empty State dengan 2 Tombol Pilihan Mode -->
-          <div id="emptyUploadState" class="space-y-3 py-1">
-            <p class="text-xs font-semibold text-slate-600">Pilih cara memasukkan foto komposisi:</p>
-            <div class="grid grid-cols-2 gap-2.5">
-              <!-- Tombol 1: Mode Scan / Kamera Langsung -->
-              <button type="button" onclick="document.getElementById('cameraInput').click()" class="py-3.5 px-3 rounded-2xl bg-sage-600 hover:bg-sage-700 active:scale-[0.98] text-white shadow-md transition flex flex-col items-center justify-center gap-1.5">
-                <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center">
-                  <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" />
-                  </svg>
-                </div>
-                <span class="text-xs font-extrabold">Scan Kamera</span>
-                <span class="text-[10px] text-emerald-100 leading-tight">Foto langsung</span>
-              </button>
-
-              <!-- Tombol 2: Mode Upload / Pilih dari Galeri -->
-              <button type="button" onclick="document.getElementById('galleryInput').click()" class="py-3.5 px-3 rounded-2xl bg-white hover:bg-cream-100 active:scale-[0.98] text-slate-800 border-2 border-sage-500/40 shadow-sm transition flex flex-col items-center justify-center gap-1.5">
-                <div class="w-9 h-9 rounded-xl bg-sage-100 text-sage-700 flex items-center justify-center">
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
-                  </svg>
-                </div>
-                <span class="text-xs font-extrabold text-sage-800">Upload Galeri</span>
-                <span class="text-[10px] text-slate-500 leading-tight">Pilih dari HP</span>
-              </button>
-            </div>
+        <div class="rounded-2xl border-2 border-dashed border-sage-500/40 bg-sage-50/50 p-3.5 text-center space-y-2.5">
+          <p class="text-xs font-semibold text-slate-700">1. Foto Bagian Komposisi Kemasan:</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="document.getElementById('cameraInput').click()" class="py-2.5 px-3 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs font-bold shadow-sm transition flex items-center justify-center gap-1.5">
+              <span>📷</span> Scan Kamera
+            </button>
+            <button type="button" onclick="document.getElementById('galleryInput').click()" class="py-2.5 px-3 rounded-xl bg-white hover:bg-cream-100 text-sage-800 border border-sage-300 text-xs font-bold shadow-sm transition flex items-center justify-center gap-1.5">
+              <span>🖼️</span> Upload Galeri
+            </button>
           </div>
 
-          <!-- Preview State -->
-          <div id="previewUploadState" class="hidden relative">
-            <img id="imagePreview" src="" alt="Preview Komposisi Snack" class="w-full max-h-56 object-contain rounded-xl mx-auto bg-slate-900/5" />
-            <!-- Compression Badge -->
-            <div id="compressionInfoBadge" class="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-semibold">
-              <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-              </svg>
-              <span id="compressionStatsText">Dikompresi otomatis siap kirim</span>
-            </div>
-            <button type="button" id="btnClearImage" onclick="clearSelectedImage(event)" class="absolute top-2 right-2 bg-slate-900/75 hover:bg-slate-900 text-white text-xs font-semibold px-2.5 py-1.5 rounded-xl backdrop-blur-sm">
-              Ganti Foto
+          <div id="previewUploadState" class="hidden relative pt-1">
+            <img id="imagePreview" src="" alt="Preview Komposisi" class="w-full max-h-44 object-contain rounded-xl mx-auto bg-slate-900/5" />
+            <button type="button" onclick="clearSelectedImage()" class="absolute top-2 right-2 bg-slate-900/75 text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg">
+              Hapus Foto
             </button>
           </div>
         </div>
 
-        <!-- Primary CTA Analyze Button -->
-        <button type="button" id="btnAnalyze" disabled class="w-full py-3.5 px-4 rounded-2xl font-bold text-sm text-white bg-slate-300 cursor-not-allowed shadow-sm transition flex items-center justify-center gap-2">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
-          </svg>
+        <!-- Textarea Komposisi -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="ingredientsTextInput" class="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider">
+              2. Daftar Komposisi (Ingredients)
+            </label>
+            <button type="button" onclick="fillSampleIngredients()" class="text-[11px] font-semibold text-sage-700 hover:underline">
+              Isi Contoh Teks
+            </button>
+          </div>
+          <textarea
+            id="ingredientsTextInput"
+            rows="4"
+            placeholder="Otomatis terisi saat foto dipindai, atau ketik/tempel komposisi di sini (contoh: Tepung terigu, gula, minyak nabati, garam, penguat rasa mononatrium glutamat, tartrazin CI 19140...)"
+            class="w-full p-3 rounded-2xl text-xs text-slate-800 bg-slate-50 border border-slate-200 focus:outline-none focus:border-sage-500 focus:bg-white transition leading-relaxed"
+          ></textarea>
+        </div>
+
+        <!-- Input Gula & Natrium Opsional -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="sugarGramInput" class="block text-[10px] font-bold text-slate-500 uppercase mb-1">
+              Gula / Sajian (gram) — Opsional
+            </label>
+            <input
+              type="number"
+              id="sugarGramInput"
+              min="0"
+              step="0.1"
+              placeholder="Misal: 12"
+              class="w-full px-3 py-2 rounded-xl text-xs font-semibold text-slate-800 bg-slate-50 border border-slate-200 focus:outline-none focus:border-sage-500"
+            />
+          </div>
+          <div>
+            <label for="sodiumMgInput" class="block text-[10px] font-bold text-slate-500 uppercase mb-1">
+              Garam/Natrium (mg) — Opsional
+            </label>
+            <input
+              type="number"
+              id="sodiumMgInput"
+              min="0"
+              step="1"
+              placeholder="Misal: 180"
+              class="w-full px-3 py-2 rounded-xl text-xs font-semibold text-slate-800 bg-slate-50 border border-slate-200 focus:outline-none focus:border-sage-500"
+            />
+          </div>
+        </div>
+
+        <!-- Tombol Analisis -->
+        <button type="button" id="btnAnalyze" onclick="handleAnalyzeIngredientsText()" class="w-full py-3.5 px-4 rounded-2xl font-bold text-sm text-white bg-sage-600 hover:bg-sage-700 active:scale-[0.99] shadow-md cursor-pointer transition flex items-center justify-center gap-2">
+          <span>🔍</span>
           <span>Analisis Komposisi Sekarang</span>
         </button>
       </section>
 
-      <!-- Card 3: Informative Loading State -->
-      <section id="loadingCard" class="hidden bg-white rounded-3xl p-6 shadow-md border border-sage-200 text-center space-y-4">
-        <div class="relative w-20 h-20 mx-auto rounded-2xl bg-sage-50 border border-sage-200 flex items-center justify-center overflow-hidden">
-          <span class="text-3xl">🔍</span>
+      <!-- Loading OCR Card -->
+      <section id="loadingCard" class="hidden bg-white rounded-3xl p-5 shadow-md border border-sage-200 text-center space-y-3">
+        <div class="relative w-16 h-16 mx-auto rounded-2xl bg-sage-50 border border-sage-200 flex items-center justify-center overflow-hidden">
+          <span class="text-2xl">📖</span>
           <div class="absolute left-0 right-0 h-1 bg-sage-500 shadow-[0_0_8px_#2E9E5B] animate-scan"></div>
         </div>
         <div>
-          <h3 id="loadingStepTitle" class="text-sm font-extrabold text-slate-800">Membaca tulisan komposisi...</h3>
-          <p id="loadingStepDesc" class="text-xs text-slate-500 mt-1">Ahli gizi AI sedang memindai bahan & informasi nilai gizi</p>
+          <h3 id="loadingStepTitle" class="text-sm font-extrabold text-slate-800">Membaca tulisan pada foto...</h3>
+          <p id="loadingStepDesc" class="text-xs text-slate-500 mt-1">Memindai label kemasan langsung di perangkat Anda</p>
         </div>
         <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
-          <div id="loadingProgressBar" class="bg-sage-500 h-2 rounded-full transition-all duration-500" style="width: 30%"></div>
+          <div id="loadingProgressBar" class="bg-sage-500 h-2 rounded-full transition-all duration-300" style="width: 25%"></div>
         </div>
       </section>
 
-      <!-- Card 4: Hasil Analisis (Kartu Laporan Gizi) -->
-      <section id="resultSection" class="hidden space-y-3.5 pb-4">
+      <!-- 3. Kartu Hasil Analisis -->
+      <section id="resultSection" class="hidden space-y-3.5">
         <div class="flex items-center justify-between px-1">
           <h2 class="text-sm font-extrabold text-slate-800 flex items-center gap-1.5">
             <span>📋</span> Laporan Analisis Gizi Anak
@@ -309,16 +274,14 @@
           </span>
         </div>
 
-        <!-- Main Status Card -->
         <div id="resultStatusCard" class="rounded-3xl p-5 shadow-sm border-2 bg-white space-y-4">
-          <!-- Top Row: Badge + Score -->
           <div class="flex items-start justify-between gap-3">
             <div>
               <span id="statusBadge" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold tracking-wide uppercase">
                 ✅ AMAN DIKONSUMSI
               </span>
               <h3 id="productNameText" class="text-base font-extrabold text-slate-900 mt-2.5 leading-snug">
-                Nama Produk Terdeteksi
+                Nama Produk
               </h3>
             </div>
 
@@ -332,24 +295,19 @@
             </div>
           </div>
 
-          <!-- Ringkasan Singkat -->
-          <div class="p-3.5 rounded-2xl bg-cream-100/80 border border-cream-200">
-            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Kesimpulan Ahli Gizi AI</p>
-            <p id="summaryText" class="text-sm text-slate-800 leading-relaxed font-medium">
-              Ringkasan singkat akan muncul di sini.
-            </p>
+          <!-- Peringatan Alergi Jika Cocok dengan Profil Anak -->
+          <div id="allergyWarningBanner" class="hidden rounded-2xl bg-rose-600 text-white p-3.5 flex items-start gap-2.5 shadow-sm">
+            <span class="text-lg shrink-0">🚨</span>
+            <div>
+              <h4 class="text-xs font-extrabold uppercase tracking-wider">Peringatan Alergi Si Kecil!</h4>
+              <p id="allergyWarningText" class="text-xs text-rose-50 mt-0.5 leading-relaxed"></p>
+            </div>
           </div>
 
-          <!-- Peringatan Alergen (Dynamic Highlight) -->
-          <div id="allergenBox" class="rounded-2xl p-3.5 border">
-            <div class="flex items-center gap-2 mb-1.5">
-              <span id="allergenIcon" class="text-base">⚠️</span>
-              <h4 id="allergenTitle" class="text-xs font-extrabold uppercase tracking-wider">Informasi Alergen</h4>
-            </div>
-            <div id="allergenTags" class="flex flex-wrap gap-1.5 mt-1"></div>
-            <p id="allergenMatchWarning" class="hidden text-xs font-bold text-rose-700 mt-2 bg-rose-100/80 px-2.5 py-1.5 rounded-xl">
-              🚨 Perhatian: Mengandung bahan yang cocok dengan alergi anak Anda!
-            </p>
+          <!-- Ringkasan Singkat -->
+          <div class="p-3.5 rounded-2xl bg-cream-100/80 border border-cream-200">
+            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Kesimpulan Analisis</p>
+            <p id="summaryText" class="text-sm text-slate-800 leading-relaxed font-medium"></p>
           </div>
 
           <!-- Bahan Perlu Diwaspadai -->
@@ -376,6 +334,12 @@
             <ul id="negativePointsList" class="space-y-1.5"></ul>
           </div>
 
+          <!-- Info Alergen Terdeteksi -->
+          <div id="allergenSection" class="space-y-1.5">
+            <h4 class="text-xs font-extrabold text-slate-700 uppercase tracking-wider">Info Alergen Kemasan</h4>
+            <div id="allergenChips" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
           <!-- Saran Penyajian -->
           <div class="rounded-2xl bg-sky-50 border border-sky-200 p-3.5 flex items-start gap-2.5">
             <span class="text-lg shrink-0">💡</span>
@@ -385,25 +349,24 @@
             </div>
           </div>
 
-          <!-- Action Buttons inside Result -->
-          <div class="pt-1 flex gap-2">
+          <!-- Tombol Salin Ringkasan -->
+          <div class="pt-1">
             <button type="button" onclick="copyReportSummary()" class="w-full py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1.5">
-              <span>📋</span> Salin Ringkasan
+              <span>📋</span> Salin Ringkasan Hasil
             </button>
           </div>
         </div>
       </section>
-
     </main>
 
-    <!-- MAIN VIEW 2: SCAN HISTORY -->
+    <!-- MAIN VIEW 2: RIWAYAT PENGECEKAN -->
     <main id="viewHistory" class="hidden flex-1 px-4 pt-4 pb-10 space-y-4">
       <div class="flex items-center justify-between">
         <div>
-          <h2 class="text-base font-extrabold text-slate-800">Riwayat Pindai Snack</h2>
+          <h2 class="text-base font-extrabold text-slate-800">Riwayat Pengecekan</h2>
           <p class="text-xs text-slate-500">Bandingkan skor jajanan yang pernah dicek</p>
         </div>
-        <button id="btnClearHistory" onclick="clearAllHistory()" class="text-xs font-semibold text-rose-600 hover:text-rose-700 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 transition">
+        <button id="btnClearHistory" type="button" onclick="clearAllHistory()" class="text-xs font-semibold text-rose-600 hover:text-rose-700 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 transition">
           Hapus Semua
         </button>
       </div>
@@ -413,12 +376,12 @@
         <div class="w-14 h-14 rounded-2xl bg-cream-100 text-slate-400 mx-auto flex items-center justify-center text-2xl">
           🗂️
         </div>
-        <h3 class="text-sm font-bold text-slate-800">Belum Ada Riwayat Scan</h3>
+        <h3 class="text-sm font-bold text-slate-800">Belum Ada Riwayat</h3>
         <p class="text-xs text-slate-500 max-w-[240px] mx-auto">
-          Hasil analisis foto kemasan akan tersimpan otomatis di perangkat ini.
+          Hasil pengecekan komposisi kemasan akan otomatis tersimpan di sini.
         </p>
-        <button onclick="switchTab('scan')" class="mt-2 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-sage-500 text-white text-xs font-bold shadow-sm hover:bg-sage-600 transition">
-          Mulai Pindai Snack
+        <button type="button" onclick="switchTab('scan')" class="mt-2 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-sage-500 text-white text-xs font-bold shadow-sm hover:bg-sage-600 transition">
+          Mulai Cek Label
         </button>
       </div>
 
@@ -430,117 +393,115 @@
 
   <script>
     // =========================================================================
-    // KONFIGURASI API KEY & STATE MANAGEMENT
+    // 1. MEMUAT DATA DARI database.js (DENGAN CADANGAN JIKA DIBUKA TERPISAH)
     // =========================================================================
-    // Kosongkan ("") saat di Preview agar otomatis memakai kunci bawaan Preview.
-    // Jika ingin dipakai di luar Preview tanpa input manual, isi dengan API Key valid berawalan "AIzaSy..." dari Google AI Studio:
-    const DEFAULT_GEMINI_API_KEY = "";
+    const FALLBACK_DB = {
+      ingredientRules: [
+        {
+          keywords: ['aspartam', 'aspartame', 'sukralosa', 'sucralose', 'asesulfam', 'acesulfame', 'sakarin', 'saccharin', 'siklamat', 'cyclamate', 'neotam'],
+          nama: 'Pemanis Buatan Sintetis',
+          alasan: 'Pemanis buatan tidak disarankan untuk anak-anak karena dapat memengaruhi preferensi rasa manis berlebih dan sensitivitas pencernaan.',
+          penalty: 3,
+          forceStatus: 'HINDARI',
+          negatif: 'Mengandung pemanis buatan sintetis yang sebaiknya dihindari anak.'
+        },
+        {
+          keywords: ['tartrazin', 'tartrazine', '19140', 'kuning fcf', 'sunset yellow', '15985', 'merah allura', 'allura red', '16035', 'ponceau', '16255', 'karmoisin', 'carmoisine', '14720', 'eritrosin', '45430', 'biru berlian', 'brilliant blue', '42090'],
+          nama: 'Pewarna Sintetis (Azo / Buatan)',
+          alasan: 'Pewarna makanan sintetis (seperti Tartrazin, Kuning FCF, Merah Allura) sebaiknya dibatasi pada anak karena berpotensi memicu alergi atau hiperaktivitas pada anak yang sensitif.',
+          penalty: 2,
+          negatif: 'Menggunakan pewarna makanan sintetis buatan.'
+        },
+        {
+          keywords: ['mononatrium glutamat', 'monosodium glutamate', 'msg', 'vetsin', 'micin', 'dinatrium inosinat', 'dinatrium guanilat', 'penguat rasa'],
+          nama: 'Penguat Rasa (MSG / Inosinat / Guanilat)',
+          alasan: 'Membuat rasa gurih sangat kuat sehingga berisiko membuat anak menolak makanan alami di rumah (sayur, sup, buah) yang rasanya lebih ringan.',
+          penalty: 2,
+          negatif: 'Mengandung penguat rasa sintetis (MSG/sejenisnya).'
+        },
+        {
+          keywords: ['natrium benzoat', 'sodium benzoate', 'kalium sorbat', 'potassium sorbate', 'natrium nitrit', 'sodium nitrite', 'bha', 'bht', 'tbhq', 'sulfit', 'metabisulfit'],
+          nama: 'Pengawet / Antioksidan Sintetis',
+          alasan: 'Bahan pengawet kimia (seperti benzoat, nitrit, atau TBHQ) perlu dibatasi konsumsinya pada anak usia pertumbuhan.',
+          penalty: 2,
+          negatif: 'Mengandung pengawet/antioksidan kimia sintetis.'
+        },
+        {
+          keywords: ['sirup jagung tinggi fruktosa', 'high fructose corn syrup', 'hfcs', 'sirup fruktosa', 'sirup glukosa', 'dekstrosa', 'maltodekstrin', 'sukrosa', 'gula invert'],
+          nama: 'Gula Tambahan / Sirup Fruktosa-Glukosa',
+          alasan: 'Bentuk gula sederhana yang cepat menaikkan gula darah, meningkatkan risiko karies gigi, dan obesitas anak jika dikonsumsi rutin.',
+          penalty: 1,
+          negatif: 'Mengandung gula tambahan / sirup glukosa-fruktosa.'
+        },
+        {
+          keywords: ['lemak trans', 'trans fat', 'terhidrogenasi', 'hydrogenated', 'shortening', 'lemak reroti'],
+          nama: 'Lemak Reroti / Terhidrogenasi',
+          alasan: 'Berpotensi mengandung lemak trans yang kurang baik untuk kesehatan jantung dan metabolisme jangka panjang.',
+          penalty: 2,
+          negatif: 'Mengandung lemak reroti / minyak terhidrogenasi.'
+        },
+        {
+          keywords: ['kafein', 'caffeine', 'ekstrak kopi', 'kopi bubuk', 'guarana'],
+          nama: 'Kafein / Ekstrak Kopi',
+          alasan: 'Kafein dapat mengganggu kualitas tidur, membuat anak gelisah, dan meningkatkan detak jantung.',
+          penalty: 3,
+          forceStatus: 'HINDARI',
+          negatif: 'Mengandung kafein yang tidak sesuai untuk anak.'
+        }
+      ],
+      allergenKeywords: [
+        { id: 'Susu', label: 'Susu / Laktosa', keywords: ['susu', 'milk', 'whey', 'kasein', 'casein', 'laktosa', 'lactose', 'keju', 'cheese', 'mentega', 'butter', 'krim'] },
+        { id: 'Kacang', label: 'Kacang', keywords: ['kacang', 'peanut', 'almond', 'mete', 'cashew', 'hazelnut', 'walnut', 'pistachio'] },
+        { id: 'Gluten', label: 'Gluten / Gandum', keywords: ['terigu', 'gandum', 'wheat', 'gluten', 'oat', 'barley', 'malt'] },
+        { id: 'Telur', label: 'Telur', keywords: ['telur', 'egg', 'albumin', 'lisozim'] },
+        { id: 'Kedelai', label: 'Kedelai', keywords: ['kedelai', 'soy', 'soya', 'lesitin kedelai', 'soy lecithin'] }
+      ],
+      positiveKeywords: [
+        { keywords: ['gandum utuh', 'whole wheat', 'oat', 'quinoa', 'beras merah'], text: 'Mengandung biji-bijian utuh (whole grain/oat) yang kaya serat.' },
+        { keywords: ['susu sapi segar', 'susu segar', 'fresh milk'], text: 'Menggunakan susu sapi segar sebagai sumber protein dan kalsium.' },
+        { keywords: ['zat besi', 'iron', 'kalsium', 'calcium', 'zinc', 'seng', 'dha', 'omega'], text: 'Diperkaya mineral penting (kalsium/zat besi/DHA) untuk tumbuh kembang.' },
+        { keywords: ['vitamin a', 'vitamin b', 'vitamin c', 'vitamin d', 'vitamin e', 'multivitamin'], text: 'Mengandung fortifikasi vitamin tambahan.' },
+        { keywords: ['inulin', 'serat pangan', 'prebiotik', 'probiotik', 'lactobacillus'], text: 'Mengandung serat prebiotik/probiotik yang mendukung kesehatan pencernaan.' },
+        { keywords: ['pewarna alami', 'kurkumin', 'klorofil', 'beta karoten', 'merah bit', 'ekstrak annatto'], text: 'Menggunakan pewarna alami dari ekstrak tumbuhan.' }
+      ],
+      ageThresholds: {
+        '1-3 Tahun': { maxSugarGram: 6, maxSodiumMg: 120 },
+        '4-6 Tahun': { maxSugarGram: 9, maxSodiumMg: 170 },
+        '7-12 Tahun': { maxSugarGram: 12, maxSodiumMg: 220 }
+      }
+    };
 
-    const STORAGE_KEY = 'cekjajan_anak_history_v1';
-    const CUSTOM_API_STORAGE_KEY = 'cekjajan_anak_custom_api_key_v1';
+    const DB = window.CEKJAJAN_DB || FALLBACK_DB;
+    const INGREDIENT_RULES = DB.ingredientRules;
+    const ALLERGEN_KEYWORDS = DB.allergenKeywords;
+    const POSITIVE_KEYWORDS = DB.positiveKeywords;
+    const AGE_THRESHOLDS = DB.ageThresholds;
+
+    // =========================================================================
+    // 2. STATE & STORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'cekjajan_anak_v1_history';
 
     const state = {
       ageGroup: '4-6 Tahun',
       allergies: [],
-      compressedBase64: null,
-      compressedMimeType: 'image/jpeg',
       currentResult: null,
       history: []
     };
 
-    // =========================================================================
-    // INITIALIZATION & EVENT LISTENERS
-    // =========================================================================
     document.addEventListener('DOMContentLoaded', () => {
-      initApiKeyUI();
       loadHistoryFromStorage();
       setupNavigationTabs();
       setupProfileSelectors();
-      setupImageUpload();
+      setupOcrImageHandlers();
     });
 
-    function getActiveGeminiApiKey() {
-      try {
-        const userKey = (localStorage.getItem(CUSTOM_API_STORAGE_KEY) || '').trim();
-        if (userKey) return userKey;
-      } catch (_) {}
-      return DEFAULT_GEMINI_API_KEY.trim();
-    }
-
-    function initApiKeyUI() {
-      const input = document.getElementById('customApiKeyInput');
-      const resetBtn = document.getElementById('btnResetApiKey');
-      const badge = document.getElementById('apiKeyStatusBadge');
-      const hint = document.getElementById('apiKeyModeHint');
-
-      let savedUserKey = '';
-      try {
-        savedUserKey = (localStorage.getItem(CUSTOM_API_STORAGE_KEY) || '').trim();
-      } catch (_) {}
-
-      if (savedUserKey) {
-        input.value = savedUserKey;
-        resetBtn.classList.remove('hidden');
-        badge.textContent = 'API Pribadi';
-        hint.textContent = 'Saat ini menggunakan API Key pribadi yang tersimpan di perangkat ini.';
-      } else {
-        input.value = '';
-        resetBtn.classList.add('hidden');
-        badge.textContent = 'API';
-        hint.textContent = 'Kosongkan untuk memakai API bawaan aplikasi. Isi jika ingin memakai kuota API Key pribadi Anda.';
-      }
-    }
-
-    function toggleApiKeyDrawer(forceOpen = null) {
-      const drawer = document.getElementById('apiKeyDrawer');
-      if (forceOpen === true) {
-        drawer.classList.remove('hidden');
-      } else if (forceOpen === false) {
-        drawer.classList.add('hidden');
-      } else {
-        drawer.classList.toggle('hidden');
-      }
-    }
-
-    function saveCustomApiKey() {
-      const input = document.getElementById('customApiKeyInput');
-      const val = input.value.trim();
-
-      if (val && !val.startsWith('AIza')) {
-        showToast('Format API Key kurang tepat. Pastikan menyalin key yang diawali huruf "AIzaSy..." (bukan AQ...).', 'error');
-        return;
-      }
-
-      try {
-        if (val) {
-          localStorage.setItem(CUSTOM_API_STORAGE_KEY, val);
-          showToast('API Key pribadi berhasil disimpan di perangkat ini.', 'success');
-        } else {
-          localStorage.removeItem(CUSTOM_API_STORAGE_KEY);
-          showToast('Kembali menggunakan API Key bawaan aplikasi.', 'info');
-        }
-      } catch (_) {
-        showToast('Gagal menyimpan ke penyimpanan browser.', 'error');
-      }
-
-      initApiKeyUI();
-      toggleApiKeyDrawer(false);
-    }
-
-    function resetCustomApiKey() {
-      try {
-        localStorage.removeItem(CUSTOM_API_STORAGE_KEY);
-      } catch (_) {}
-      initApiKeyUI();
-      showToast('API Key pribadi dihapus, kembali ke pengaturan default.', 'info');
-    }
-
+    // =========================================================================
+    // 3. NAVIGATION & PROFILE SELECTORS
+    // =========================================================================
     function setupNavigationTabs() {
-      const tabScan = document.getElementById('tabScan');
-      const tabHistory = document.getElementById('tabHistory');
-
-      tabScan.addEventListener('click', () => switchTab('scan'));
-      tabHistory.addEventListener('click', () => switchTab('history'));
+      document.getElementById('tabScan').addEventListener('click', () => switchTab('scan'));
+      document.getElementById('tabHistory').addEventListener('click', () => switchTab('history'));
     }
 
     function switchTab(tabName) {
@@ -549,24 +510,21 @@
       const viewScan = document.getElementById('viewScan');
       const viewHistory = document.getElementById('viewHistory');
 
-      if (tabName === 'scan') {
-        viewScan.classList.remove('hidden');
-        viewHistory.classList.add('hidden');
+      const activeClass = 'py-2.5 px-3 rounded-xl text-xs font-bold bg-white text-sage-700 shadow-sm transition flex items-center justify-center gap-1.5';
+      const inactiveClass = 'py-2.5 px-3 rounded-xl text-xs font-semibold text-white/90 hover:text-white transition flex items-center justify-center gap-1.5';
 
-        tabScan.className = 'py-2.5 px-3 rounded-xl text-xs font-bold bg-white text-sage-700 shadow-sm transition flex items-center justify-center gap-1.5';
-        tabHistory.className = 'py-2.5 px-3 rounded-xl text-xs font-semibold text-white/90 hover:text-white transition flex items-center justify-center gap-1.5';
-      } else {
-        viewScan.classList.add('hidden');
-        viewHistory.classList.remove('hidden');
+      tabScan.className = tabName === 'scan' ? activeClass : inactiveClass;
+      tabHistory.className = tabName === 'history' ? activeClass : inactiveClass;
 
-        tabHistory.className = 'py-2.5 px-3 rounded-xl text-xs font-bold bg-white text-sage-700 shadow-sm transition flex items-center justify-center gap-1.5';
-        tabScan.className = 'py-2.5 px-3 rounded-xl text-xs font-semibold text-white/90 hover:text-white transition flex items-center justify-center gap-1.5';
+      viewScan.classList.toggle('hidden', tabName !== 'scan');
+      viewHistory.classList.toggle('hidden', tabName !== 'history');
+
+      if (tabName === 'history') {
         renderHistoryList();
       }
     }
 
     function setupProfileSelectors() {
-      // Age Group Buttons
       const ageButtons = document.querySelectorAll('.age-btn');
       ageButtons.forEach(btn => {
         btn.addEventListener('click', () => {
@@ -575,10 +533,14 @@
           });
           btn.className = 'age-btn active py-2.5 px-2 rounded-2xl text-xs font-bold border-2 border-sage-500 bg-sage-50 text-sage-700 shadow-sm transition';
           state.ageGroup = btn.dataset.age;
+
+          if (state.currentResult && state.currentResult._rawContext) {
+            const updated = analyzeIngredientsEngine(state.currentResult._rawContext);
+            renderAnalysisResult(updated);
+          }
         });
       });
 
-      // Allergy Toggle Chips
       const allergyButtons = document.querySelectorAll('.allergy-btn');
       const allergyActiveLabel = document.getElementById('allergyActiveLabel');
 
@@ -602,321 +564,245 @@
             allergyActiveLabel.textContent = `Aktif: ${state.allergies.join(', ')}`;
             allergyActiveLabel.className = 'text-[11px] font-bold text-rose-600';
           }
+
+          if (state.currentResult && state.currentResult._rawContext) {
+            const updated = analyzeIngredientsEngine(state.currentResult._rawContext);
+            renderAnalysisResult(updated);
+          }
         });
       });
     }
 
     // =========================================================================
-    // CLIENT-SIDE IMAGE COMPRESSION (HTML5 CANVAS)
+    // 4. MESIN ANALISIS KOMPOSISI & NILAI GIZI ANAK
     // =========================================================================
-    function setupImageUpload() {
+    function analyzeIngredientsEngine(ctx) {
+      const textLower = (ctx.komposisi || '').toLowerCase();
+      let score = 9;
+      let forceStatus = null;
+
+      const watchList = [];
+      const positiveList = [];
+      const negativeList = [];
+      const detectedAllergens = [];
+
+      // Cek apakah gula adalah bahan utama pertama
+      const firstIngredient = textLower.split(',')[0] || '';
+      if (firstIngredient.includes('gula') || firstIngredient.includes('sukrosa') || firstIngredient.includes('sirup glukosa')) {
+        score -= 2;
+        negativeList.push('Gula tercantum sebagai bahan utama pertama (kadar gula sangat dominan).');
+      }
+
+      // Evaluasi bahan tambahan & zat kimia
+      INGREDIENT_RULES.forEach(rule => {
+        const matched = rule.keywords.some(kw => textLower.includes(kw));
+        if (matched) {
+          score -= rule.penalty;
+          if (rule.forceStatus === 'HINDARI') {
+            forceStatus = 'HINDARI';
+          }
+          watchList.push({
+            nama_bahan: rule.nama,
+            alasan: rule.alasan
+          });
+          if (!negativeList.includes(rule.negatif)) {
+            negativeList.push(rule.negatif);
+          }
+        }
+      });
+
+      // Evaluasi angka gula per sajian (jika diisi)
+      const currentThreshold = AGE_THRESHOLDS[state.ageGroup] || { maxSugarGram: 9, maxSodiumMg: 170 };
+      const sugarLimitSnack = currentThreshold.maxSugarGram;
+      if (typeof ctx.gulaGram === 'number' && !isNaN(ctx.gulaGram)) {
+        if (ctx.gulaGram > sugarLimitSnack * 1.5) {
+          score -= 2;
+          negativeList.push(`Kadar gula (${ctx.gulaGram}g) jauh melebihi porsi camilan ideal usia ${state.ageGroup} (≤${sugarLimitSnack}g).`);
+        } else if (ctx.gulaGram > sugarLimitSnack) {
+          score -= 1;
+          negativeList.push(`Kadar gula (${ctx.gulaGram}g) cukup tinggi untuk usia ${state.ageGroup}.`);
+        } else if (ctx.gulaGram <= 5) {
+          positiveList.push(`Kadar gula rendah (${ctx.gulaGram}g per sajian).`);
+        }
+      }
+
+      // Evaluasi angka natrium/garam per sajian (jika diisi)
+      const sodiumLimitSnack = currentThreshold.maxSodiumMg;
+      if (typeof ctx.natriumMg === 'number' && !isNaN(ctx.natriumMg)) {
+        if (ctx.natriumMg > sodiumLimitSnack * 1.4) {
+          score -= 2;
+          negativeList.push(`Kadar natrium/garam (${ctx.natriumMg}mg) tinggi untuk ginjal anak usia ${state.ageGroup}.`);
+        } else if (ctx.natriumMg > sodiumLimitSnack) {
+          score -= 1;
+          negativeList.push(`Kadar natrium (${ctx.natriumMg}mg) perlu dibatasi untuk usia ${state.ageGroup}.`);
+        }
+      }
+
+      // Poin positif
+      POSITIVE_KEYWORDS.forEach(pos => {
+        if (pos.keywords.some(kw => textLower.includes(kw)) && !positiveList.includes(pos.text)) {
+          positiveList.push(pos.text);
+        }
+      });
+
+      if (watchList.length === 0 && positiveList.length === 0) {
+        positiveList.push('Tidak terdeteksi pewarna sintetis, pemanis buatan, maupun penguat rasa MSG.');
+      }
+
+      // Deteksi alergen
+      ALLERGEN_KEYWORDS.forEach(al => {
+        if (al.keywords.some(kw => textLower.includes(kw))) {
+          detectedAllergens.push(al);
+        }
+      });
+
+      // Penalti tambahan jika balita 1-3 tahun mengonsumsi snack dengan BTP sintetis
+      if (state.ageGroup === '1-3 Tahun' && watchList.length > 0) {
+        score -= 1;
+      }
+
+      score = Math.min(10, Math.max(1, Math.round(score)));
+
+      let statusKeamanan = 'BATASI';
+      if (forceStatus === 'HINDARI' || score <= 4) {
+        statusKeamanan = 'HINDARI';
+      } else if (score >= 7 && watchList.length === 0) {
+        statusKeamanan = 'AMAN';
+      }
+
+      const ringkasan =
+        statusKeamanan === 'AMAN'
+          ? `Komposisi produk ini tergolong bersih dan aman dikonsumsi anak usia ${state.ageGroup} dalam porsi wajar.`
+          : statusKeamanan === 'HINDARI'
+            ? `Produk ini mengandung bahan tambahan atau kadar gula/garam yang sebaiknya dihindari untuk anak usia ${state.ageGroup}.`
+            : `Produk ini boleh dikonsumsi sesekali oleh anak usia ${state.ageGroup}, namun porsinya perlu dibatasi.`;
+
+      const saran =
+        statusKeamanan === 'AMAN'
+          ? `Dapat disajikan sebagai camilan pendamping untuk anak usia ${state.ageGroup}, tetap imbangi dengan air putih dan buah segar.`
+          : statusKeamanan === 'HINDARI'
+            ? `Sebaiknya ganti dengan camilan rumahan segar (buah potong, ubi kukus, atau biskuit gandum tanpa pemanis/pewarna buatan).`
+            : `Batasi maksimal setengah hingga 1 kemasan kecil per hari dan pastikan anak minum air putih setelahnya.`;
+
+      return {
+        nama_produk_terdeteksi: ctx.namaProduk || 'Produk Kemasan Anak',
+        status_keamanan: statusKeamanan,
+        skor_kesehatan: score,
+        ringkasan_singkat: ringkasan,
+        poin_positif: positiveList,
+        poin_negatif: negativeList,
+        bahan_perlu_diwaspadai: watchList,
+        info_alergen: detectedAllergens,
+        saran_penyajian: saran,
+        _rawContext: ctx
+      };
+    }
+
+    // =========================================================================
+    // 5. OCR OFFLINE (TESSERACT.JS) & FORM HANDLER
+    // =========================================================================
+    function setupOcrImageHandlers() {
       const cameraInput = document.getElementById('cameraInput');
       const galleryInput = document.getElementById('galleryInput');
-      const btnAnalyze = document.getElementById('btnAnalyze');
 
-      const handleFileSelected = async (e) => {
+      const handleImageForOcr = async (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
 
-        try {
-          showToast('Memproses & mengompresi foto kemasan...', 'info');
-          const compressed = await compressImageFile(file, 1024, 0.82);
-
-          state.compressedBase64 = compressed.base64;
-          state.compressedMimeType = compressed.mimeType;
-
-          document.getElementById('imagePreview').src = compressed.dataUrl;
-          document.getElementById('compressionStatsText').textContent =
-            `Siap dianalisis (${compressed.originalKB} KB → ${compressed.compressedKB} KB)`;
-
-          document.getElementById('emptyUploadState').classList.add('hidden');
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          document.getElementById('imagePreview').src = ev.target.result;
           document.getElementById('previewUploadState').classList.remove('hidden');
+        };
+        reader.readAsDataURL(file);
 
-          // Enable Analyze button
-          btnAnalyze.disabled = false;
-          btnAnalyze.className = 'w-full py-3.5 px-4 rounded-2xl font-bold text-sm text-white bg-sage-600 hover:bg-sage-700 active:scale-[0.99] shadow-md cursor-pointer transition flex items-center justify-center gap-2';
-          hideToast();
+        const loadingCard = document.getElementById('loadingCard');
+        const stepTitle = document.getElementById('loadingStepTitle');
+        const stepDesc = document.getElementById('loadingStepDesc');
+        const progressBar = document.getElementById('loadingProgressBar');
+
+        loadingCard.classList.remove('hidden');
+        stepTitle.textContent = 'Memindai teks pada foto...';
+        stepDesc.textContent = 'Membaca tulisan komposisi langsung di perangkat Anda';
+        progressBar.style.width = '20%';
+
+        try {
+          if (typeof Tesseract === 'undefined') {
+            throw new Error('Modul pembaca teks belum siap.');
+          }
+
+          const result = await Tesseract.recognize(file, 'ind+eng', {
+            logger: (m) => {
+              if (m.status === 'recognizing text') {
+                const pct = Math.max(25, Math.round((m.progress || 0) * 100));
+                progressBar.style.width = `${pct}%`;
+                stepTitle.textContent = `Membaca tulisan komposisi (${pct}%)...`;
+              }
+            }
+          });
+
+          loadingCard.classList.add('hidden');
+          const extractedText = (result?.data?.text || '').replace(/\s+/g, ' ').trim();
+
+          if (extractedText.length < 8) {
+            showToast('Tulisan pada foto kurang jelas terbaca. Silakan ketik/rapikan komposisi di kotak teks.', 'info');
+          } else {
+            document.getElementById('ingredientsTextInput').value = extractedText;
+            showToast('Teks berhasil dibaca dari foto!', 'success');
+            handleAnalyzeIngredientsText();
+          }
         } catch (err) {
-          console.error('Image compression error:', err);
-          showToast('Gagal memproses foto. Coba pilih gambar lain.', 'error');
+          console.error('OCR Error:', err);
+          loadingCard.classList.add('hidden');
+          showToast('Foto belum terbaca otomatis. Silakan ketik/tempel daftar komposisi di kotak teks.', 'error');
         }
       };
 
-      cameraInput.addEventListener('change', handleFileSelected);
-      galleryInput.addEventListener('change', handleFileSelected);
-      btnAnalyze.addEventListener('click', handleAnalyzeRealImage);
+      cameraInput.addEventListener('change', handleImageForOcr);
+      galleryInput.addEventListener('change', handleImageForOcr);
     }
 
-    function compressImageFile(file, maxWidth = 1024, quality = 0.82) {
-      return new Promise((resolve, reject) => {
-        const originalKB = Math.max(1, Math.round(file.size / 1024));
-        const reader = new FileReader();
-
-        reader.onerror = () => {
-          reject(new Error('Gagal membaca file gambar dari perangkat.'));
-        };
-
-        reader.onload = (event) => {
-          const img = new Image();
-
-          img.onerror = () => {
-            reject(new Error('Format gambar tidak didukung oleh browser.'));
-          };
-
-          img.onload = () => {
-            try {
-              let width = img.width;
-              let height = img.height;
-
-              if (width > maxWidth) {
-                height = Math.round((height * maxWidth) / width);
-                width = maxWidth;
-              }
-
-              const canvas = document.createElement('canvas');
-              canvas.width = width;
-              canvas.height = height;
-
-              const ctx = canvas.getContext('2d');
-              ctx.drawImage(img, 0, 0, width, height);
-
-              const mimeType = 'image/jpeg';
-              const dataUrl = canvas.toDataURL(mimeType, quality);
-              const base64 = dataUrl.split(',')[1];
-              const compressedKB = Math.max(1, Math.round((base64.length * 3) / 4 / 1024));
-
-              resolve({ dataUrl, base64, mimeType, originalKB, compressedKB });
-            } catch (canvasErr) {
-              reject(canvasErr);
-            }
-          };
-
-          img.src = event.target.result;
-        };
-
-        reader.readAsDataURL(file);
-      });
-    }
-
-    function clearSelectedImage(e) {
-      if (e) e.stopPropagation();
-      state.compressedBase64 = null;
+    function clearSelectedImage() {
       document.getElementById('cameraInput').value = '';
       document.getElementById('galleryInput').value = '';
       document.getElementById('imagePreview').src = '';
-      document.getElementById('emptyUploadState').classList.remove('hidden');
       document.getElementById('previewUploadState').classList.add('hidden');
-
-      const btnAnalyze = document.getElementById('btnAnalyze');
-      btnAnalyze.disabled = true;
-      btnAnalyze.className = 'w-full py-3.5 px-4 rounded-2xl font-bold text-sm text-white bg-slate-300 cursor-not-allowed shadow-sm transition flex items-center justify-center gap-2';
     }
 
-    // =========================================================================
-    // GEMINI MULTIMODAL API INTEGRATION
-    // =========================================================================
-    async function handleAnalyzeRealImage() {
-      if (!state.compressedBase64) {
-        showToast('Silakan ambil atau pilih foto komposisi terlebih dahulu.', 'error');
+    function fillSampleIngredients() {
+      document.getElementById('productNameInput').value = 'Snack Jagung Rasa Keju';
+      document.getElementById('ingredientsTextInput').value =
+        'Jagung, minyak nabati, gula, bumbu rasa keju (mengandung penguat rasa mononatrium glutamat, susu bubuk, pewarna kuning FCF CI 15985), garam.';
+      document.getElementById('sugarGramInput').value = '6';
+      document.getElementById('sodiumMgInput').value = '195';
+      showToast('Contoh komposisi diisi. Klik tombol Analisis di bawah.', 'info');
+    }
+
+    function handleAnalyzeIngredientsText() {
+      const productName = document.getElementById('productNameInput').value.trim();
+      const ingredientsText = document.getElementById('ingredientsTextInput').value.trim();
+      const sugarVal = document.getElementById('sugarGramInput').value;
+      const sodiumVal = document.getElementById('sodiumMgInput').value;
+
+      if (!ingredientsText) {
+        showToast('Silakan masukkan teks komposisi atau pindai foto kemasan terlebih dahulu.', 'error');
         return;
       }
 
-      const customProductName = document.getElementById('productNameInput').value.trim();
-
-      showLoadingSequence();
-      const btnAnalyze = document.getElementById('btnAnalyze');
-      btnAnalyze.disabled = true;
-
-      try {
-        const resultData = await callGeminiVisionAPI(
-          state.compressedBase64,
-          state.compressedMimeType,
-          state.ageGroup,
-          state.allergies,
-          customProductName
-        );
-
-        hideLoadingSequence();
-        btnAnalyze.disabled = false;
-
-        if (resultData.status_keamanan === 'FOTO_TIDAK_JELAS') {
-          showToast(
-            resultData.ringkasan_singkat || 'Tulisan komposisi kurang jelas. Coba foto lebih dekat dengan cahaya terang.',
-            'error'
-          );
-          return;
-        }
-
-        // Jika user mengetik nama produk dan AI tidak mendeteksinya di kemasan, gunakan inputan user
-        if (
-          customProductName &&
-          (!resultData.nama_produk_terdeteksi ||
-            resultData.nama_produk_terdeteksi.toLowerCase().includes('tidak terdeteksi'))
-        ) {
-          resultData.nama_produk_terdeteksi = customProductName;
-        }
-
-        resultData.skor_kesehatan = normalizeHealthScore(resultData.skor_kesehatan);
-
-        renderAnalysisResult(resultData);
-        saveResultToHistory(resultData);
-      } catch (error) {
-        console.error('Gemini API Error:', error);
-        hideLoadingSequence();
-        btnAnalyze.disabled = false;
-
-        const errMsg = error && error.message ? error.message : 'Terjadi gangguan jaringan.';
-        if (errMsg.includes('401') || errMsg.includes('403') || errMsg.includes('API key') || errMsg.includes('400')) {
-          toggleApiKeyDrawer(true);
-          showToast(`Akses AI ditolak (${errMsg}). Pastikan menggunakan API Key valid berawalan "AIzaSy..." dari Google AI Studio.`, 'error');
-        } else {
-          showToast(`Gagal memproses foto (${errMsg}). Pastikan koneksi internet stabil dan coba lagi.`, 'error');
-        }
-      }
-    }
-
-    async function callGeminiVisionAPI(base64Image, mimeType, ageGroup, allergies, customProductName = '') {
-      const apiKey = getActiveGeminiApiKey(); // Memakai API Key pribadi jika diisi, atau fallback ke DEFAULT_GEMINI_API_KEY
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-
-      const systemInstruction = `Kamu adalah ahli gizi anak yang ramah, objektif, dan edukatif. Tugasmu adalah menganalisis foto komposisi (ingredients) dan tabel informasi nilai gizi dari kemasan makanan/snack anak.
-
-Analisis berdasarkan:
-1. Kadar Gula Tambahan (waspadai nama lain gula seperti sirup jagung tinggi fruktosa, sukrosa, dekstrosa, maltodekstrin).
-2. Kadar Garam (Natrium/Sodium) dibandingkan batas harian anak usia ${ageGroup}.
-3. Bahan Tambahan Pangan (BTP): pemanis buatan (aspartam, sukralosa, asesulfam-K), pewarna sintetis (Tartrazin CI 19140, Merah Allura, dll.), pengawet, dan penguat rasa (MSG).
-4. Lemak jenuh dan lemak trans.
-5. Potensi alergen umum (susu, kacang, kedelai, gluten, telur).
-6. Konteks nama produk/merek (jika diberikan oleh orang tua) untuk menjelaskan karakteristik produk secara menyeluruh selain dari tabel komposisi dan nilai gizi.
-
-Jika gambar terlalu buram/terpotong dan komposisi tidak terbaca, kembalikan status_keamanan = "FOTO_TIDAK_JELAS" dan berikan penjelasan di ringkasan_singkat.
-
-PENTING: Nilai skor_kesehatan WAJIB menggunakan skala 1 sampai 10 (contoh: 7), BUKAN skala 100 (jangan tulis 70).
-
-Berikan output HANYA dalam format JSON valid sesuai skema yang ditentukan.`;
-
-      const allergyNote = allergies.length > 0
-        ? `Anak memiliki riwayat alergi terhadap: ${allergies.join(', ')}. Soroti jika ada bahan terkait.`
-        : `Tidak ada alergi spesifik yang dicatat, tetap sebutkan alergen umum bila ada.`;
-
-      const productNote = customProductName
-        ? `Orang tua menginformasikan nama/merek produk ini adalah: "${customProductName}". Gunakan informasi nama produk ini sebagai bahan penjelasan tambahan mengenai karakteristik produk selain dari komposisi dan informasi nilai gizinya.`
-        : `Orang tua tidak menginputkan nama produk secara manual; deteksi dari kemasan jika terlihat.`;
-
-      const userPrompt = `Tolong analisis foto komposisi dan informasi nilai gizi snack ini untuk anak usia ${ageGroup}. ${allergyNote} ${productNote}`;
-
-      const payload = {
-        systemInstruction: {
-          parts: [{ text: systemInstruction }]
-        },
-        contents: [
-          {
-            role: 'user',
-            parts: [
-              { text: userPrompt },
-              {
-                inlineData: {
-                  mimeType: mimeType,
-                  data: base64Image
-                }
-              }
-            ]
-          }
-        ],
-        generationConfig: {
-          temperature: 0.2,
-          responseMimeType: 'application/json',
-          responseSchema: {
-            type: 'OBJECT',
-            properties: {
-              nama_produk_terdeteksi: { type: 'STRING' },
-              status_keamanan: {
-                type: 'STRING',
-                enum: ['AMAN', 'BATASI', 'HINDARI', 'FOTO_TIDAK_JELAS']
-              },
-              skor_kesehatan: {
-                type: 'INTEGER',
-                description: 'Skor kesehatan dari 1 (sangat buruk) sampai 10 (sangat baik). Gunakan skala 1-10, bukan 1-100.'
-              },
-              ringkasan_singkat: { type: 'STRING' },
-              poin_positif: {
-                type: 'ARRAY',
-                items: { type: 'STRING' }
-              },
-              poin_negatif: {
-                type: 'ARRAY',
-                items: { type: 'STRING' }
-              },
-              bahan_perlu_diwaspadai: {
-                type: 'ARRAY',
-                items: {
-                  type: 'OBJECT',
-                  properties: {
-                    nama_bahan: { type: 'STRING' },
-                    alasan: { type: 'STRING' }
-                  },
-                  required: ['nama_bahan', 'alasan']
-                }
-              },
-              info_alergen: {
-                type: 'ARRAY',
-                items: { type: 'STRING' }
-              },
-              saran_penyajian: { type: 'STRING' }
-            },
-            required: [
-              'nama_produk_terdeteksi',
-              'status_keamanan',
-              'skor_kesehatan',
-              'ringkasan_singkat',
-              'poin_positif',
-              'poin_negatif',
-              'bahan_perlu_diwaspadai',
-              'info_alergen',
-              'saran_penyajian'
-            ]
-          }
-        }
-      };
-
-      const response = await fetch(apiUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
+      const analysis = analyzeIngredientsEngine({
+        namaProduk: productName || 'Produk Kemasan Anak',
+        komposisi: ingredientsText,
+        gulaGram: sugarVal !== '' ? Number(sugarVal) : null,
+        natriumMg: sodiumVal !== '' ? Number(sodiumVal) : null
       });
 
-      if (!response.ok) {
-        let detail = '';
-        try {
-          const errJson = await response.json();
-          detail = errJson?.error?.message ? `: ${errJson.error.message}` : '';
-        } catch (_) {}
-        throw new Error(`HTTP ${response.status}${detail}`);
-      }
-
-      const data = await response.json();
-      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-
-      if (!rawText) {
-        throw new Error('Respons AI kosong');
-      }
-
-      const cleanedText = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
-      return JSON.parse(cleanedText);
+      renderAnalysisResult(analysis);
+      saveResultToHistory(analysis);
     }
 
     // =========================================================================
-    // RENDERING NUTRITION REPORT CARD
+    // 6. RENDERING NUTRITION REPORT CARD
     // =========================================================================
-    function normalizeHealthScore(rawScore) {
-      let num = Number(rawScore);
-      if (isNaN(num)) return 5;
-      if (num > 10) {
-        num = Math.round(num / 10);
-      }
-      return Math.min(10, Math.max(1, Math.round(num)));
-    }
-
     function renderAnalysisResult(data) {
       state.currentResult = data;
 
@@ -931,11 +817,9 @@ Berikan output HANYA dalam format JSON valid sesuai skema yang ditentukan.`;
 
       resultProfileTag.textContent = `Usia ${state.ageGroup}`;
       productNameText.textContent = data.nama_produk_terdeteksi || 'Produk Kemasan Anak';
-      const normalizedScore = normalizeHealthScore(data.skor_kesehatan);
-      scoreValueText.textContent = normalizedScore;
+      scoreValueText.textContent = data.skor_kesehatan;
       summaryText.textContent = data.ringkasan_singkat || '-';
 
-      // Status Theme Styling (Traffic Light System)
       const status = (data.status_keamanan || 'BATASI').toUpperCase();
       if (status === 'AMAN') {
         statusCard.className = 'rounded-3xl p-5 shadow-sm border-2 border-emerald-200 bg-white space-y-4';
@@ -954,59 +838,19 @@ Berikan output HANYA dalam format JSON valid sesuai skema yang ditentukan.`;
         scoreBox.className = 'shrink-0 w-16 h-16 rounded-2xl flex flex-col items-center justify-center border border-amber-200 bg-amber-50 text-amber-700';
       }
 
-      // Allergen Box & User Profile Matching
-      const allergenBox = document.getElementById('allergenBox');
-      const allergenIcon = document.getElementById('allergenIcon');
-      const allergenTitle = document.getElementById('allergenTitle');
-      const allergenTags = document.getElementById('allergenTags');
-      const allergenMatchWarning = document.getElementById('allergenMatchWarning');
+      // Cek kecocokan alergi dengan profil anak
+      const allergyWarningBanner = document.getElementById('allergyWarningBanner');
+      const allergyWarningText = document.getElementById('allergyWarningText');
+      const matchedUserAllergies = (data.info_alergen || []).filter(al => state.allergies.includes(al.id));
 
-      const allergens = Array.isArray(data.info_alergen) ? data.info_alergen : [];
-      allergenTags.innerHTML = '';
-
-      let hasUserAllergyMatch = false;
-      if (allergens.length > 0 && state.allergies.length > 0) {
-        const lowerUserAllergies = state.allergies.map(a => a.toLowerCase());
-        hasUserAllergyMatch = allergens.some(item =>
-          lowerUserAllergies.some(ua => item.toLowerCase().includes(ua))
-        );
-      }
-
-      if (hasUserAllergyMatch) {
-        allergenBox.className = 'rounded-2xl p-3.5 border-2 border-rose-300 bg-rose-50/90';
-        allergenIcon.textContent = '🚨';
-        allergenTitle.className = 'text-xs font-extrabold uppercase tracking-wider text-rose-800';
-        allergenTitle.textContent = 'Peringatan Alergen Anak!';
-        allergenMatchWarning.classList.remove('hidden');
-      } else if (allergens.length > 0) {
-        allergenBox.className = 'rounded-2xl p-3.5 border border-amber-200 bg-amber-50/70';
-        allergenIcon.textContent = '⚠️';
-        allergenTitle.className = 'text-xs font-extrabold uppercase tracking-wider text-amber-900';
-        allergenTitle.textContent = 'Potensi Alergen Terdeteksi';
-        allergenMatchWarning.classList.add('hidden');
+      if (matchedUserAllergies.length > 0) {
+        allergyWarningBanner.classList.remove('hidden');
+        allergyWarningText.textContent = `Produk ini terdeteksi mengandung ${matchedUserAllergies.map(a => a.label).join(', ')} yang sesuai dengan riwayat alergi si kecil.`;
       } else {
-        allergenBox.className = 'rounded-2xl p-3.5 border border-slate-200 bg-slate-50';
-        allergenIcon.textContent = '🛡️';
-        allergenTitle.className = 'text-xs font-extrabold uppercase tracking-wider text-slate-700';
-        allergenTitle.textContent = 'Informasi Alergen';
-        allergenMatchWarning.classList.add('hidden');
+        allergyWarningBanner.classList.add('hidden');
       }
 
-      if (allergens.length === 0) {
-        allergenTags.innerHTML = '<span class="text-xs text-slate-500">Tidak terdeteksi alergen utama pada komposisi.</span>';
-      } else {
-        allergens.forEach(item => {
-          const isMatch = state.allergies.some(ua => item.toLowerCase().includes(ua.toLowerCase()));
-          const span = document.createElement('span');
-          span.className = isMatch
-            ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-600 text-white'
-            : 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700';
-          span.textContent = item;
-          allergenTags.appendChild(span);
-        });
-      }
-
-      // Watch Ingredients List
+      // Bahan Perlu Diwaspadai
       const watchList = document.getElementById('watchIngredientsList');
       const watchItems = Array.isArray(data.bahan_perlu_diwaspadai) ? data.bahan_perlu_diwaspadai : [];
       watchList.innerHTML = '';
@@ -1014,7 +858,7 @@ Berikan output HANYA dalam format JSON valid sesuai skema yang ditentukan.`;
       if (watchItems.length === 0) {
         watchList.innerHTML = `
           <div class="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-100 text-xs text-emerald-800 font-medium">
-            Tidak ditemukan bahan tambahan sintetis atau kadar gula/garam berlebih yang mengkhawatirkan.
+            Tidak ditemukan bahan tambahan sintetis atau aditif berisiko pada komposisi.
           </div>
         `;
       } else {
@@ -1029,7 +873,7 @@ Berikan output HANYA dalam format JSON valid sesuai skema yang ditentukan.`;
         });
       }
 
-      // Positive Points List
+      // Poin Positif
       const positiveList = document.getElementById('positivePointsList');
       const positiveItems = Array.isArray(data.poin_positif) ? data.poin_positif : [];
       positiveList.innerHTML = '';
@@ -1045,7 +889,7 @@ Berikan output HANYA dalam format JSON valid sesuai skema yang ditentukan.`;
         });
       }
 
-      // Negative Points List
+      // Poin Negatif
       const negativeList = document.getElementById('negativePointsList');
       const negativeItems = Array.isArray(data.poin_negatif) ? data.poin_negatif : [];
       negativeList.innerHTML = '';
@@ -1061,58 +905,34 @@ Berikan output HANYA dalam format JSON valid sesuai skema yang ditentukan.`;
         });
       }
 
-      // Serving Advice
+      // Info Alergen
+      const allergenChips = document.getElementById('allergenChips');
+      const allergens = Array.isArray(data.info_alergen) ? data.info_alergen : [];
+      allergenChips.innerHTML = '';
+
+      if (allergens.length === 0) {
+        allergenChips.innerHTML = '<span class="text-xs text-slate-500">Tidak terdeteksi alergen utama</span>';
+      } else {
+        allergens.forEach(al => {
+          const isMatched = state.allergies.includes(al.id);
+          const span = document.createElement('span');
+          span.className = isMatched
+            ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-100 text-rose-800 border border-rose-300'
+            : 'px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-700';
+          span.textContent = al.label;
+          allergenChips.appendChild(span);
+        });
+      }
+
       document.getElementById('servingAdviceText').textContent =
         data.saran_penyajian || 'Sajikan dalam porsi wajar dan imbangi dengan air putih serta makanan bergizi seimbang.';
 
-      // Show & Scroll smoothly
       resultSection.classList.remove('hidden');
       resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     // =========================================================================
-    // LOADING SEQUENCE ANIMATION
-    // =========================================================================
-    let loadingInterval = null;
-
-    function showLoadingSequence() {
-      const loadingCard = document.getElementById('loadingCard');
-      const resultSection = document.getElementById('resultSection');
-      const stepTitle = document.getElementById('loadingStepTitle');
-      const stepDesc = document.getElementById('loadingStepDesc');
-      const progressBar = document.getElementById('loadingProgressBar');
-
-      resultSection.classList.add('hidden');
-      loadingCard.classList.remove('hidden');
-      loadingCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
-
-      const steps = [
-        { title: 'Membaca tulisan komposisi...', desc: 'Mengekstrak daftar bahan & nilai gizi dari foto', progress: '32%' },
-        { title: 'Mengecek kadar gula & natrium...', desc: `Membandingkan dengan batas harian anak usia ${state.ageGroup}`, progress: '68%' },
-        { title: 'Menyusun rekomendasi ahli gizi...', desc: 'Memeriksa bahan tambahan pangan & potensi alergen', progress: '90%' }
-      ];
-
-      let idx = 0;
-      stepTitle.textContent = steps[0].title;
-      stepDesc.textContent = steps[0].desc;
-      progressBar.style.width = steps[0].progress;
-
-      clearInterval(loadingInterval);
-      loadingInterval = setInterval(() => {
-        idx = (idx + 1) % steps.length;
-        stepTitle.textContent = steps[idx].title;
-        stepDesc.textContent = steps[idx].desc;
-        progressBar.style.width = steps[idx].progress;
-      }, 1500);
-    }
-
-    function hideLoadingSequence() {
-      clearInterval(loadingInterval);
-      document.getElementById('loadingCard').classList.add('hidden');
-    }
-
-    // =========================================================================
-    // HISTORY MANAGEMENT (LOCALSTORAGE)
+    // 7. HISTORY MANAGEMENT (LOCALSTORAGE)
     // =========================================================================
     function loadHistoryFromStorage() {
       try {
@@ -1125,6 +945,10 @@ Berikan output HANYA dalam format JSON valid sesuai skema yang ditentukan.`;
     }
 
     function saveResultToHistory(resultData) {
+      if (state.history.length > 0 && state.history[0].data.nama_produk_terdeteksi === resultData.nama_produk_terdeteksi) {
+        return;
+      }
+
       const entry = {
         id: Date.now(),
         timestamp: new Date().toLocaleDateString('id-ID', {
@@ -1138,8 +962,8 @@ Berikan output HANYA dalam format JSON valid sesuai skema yang ditentukan.`;
       };
 
       state.history.unshift(entry);
-      if (state.history.length > 25) {
-        state.history = state.history.slice(0, 25);
+      if (state.history.length > 30) {
+        state.history = state.history.slice(0, 30);
       }
 
       try {
@@ -1202,7 +1026,7 @@ Berikan output HANYA dalam format JSON valid sesuai skema yang ditentukan.`;
             <p class="text-xs text-slate-500 truncate mt-0.5">${escapeHtml(d.ringkasan_singkat || '')}</p>
           </div>
           <div class="shrink-0 w-11 h-11 rounded-xl bg-slate-50 border border-slate-200 flex flex-col items-center justify-center">
-            <span class="text-sm font-black text-slate-800">${normalizeHealthScore(d.skor_kesehatan)}</span>
+            <span class="text-sm font-black text-slate-800">${d.skor_kesehatan}</span>
             <span class="text-[9px] font-bold text-slate-400">/10</span>
           </div>
         `;
@@ -1216,17 +1040,17 @@ Berikan output HANYA dalam format JSON valid sesuai skema yang ditentukan.`;
       localStorage.removeItem(STORAGE_KEY);
       updateHistoryBadge();
       renderHistoryList();
-      showToast('Semua riwayat pemindaian berhasil dihapus.', 'info');
+      showToast('Semua riwayat berhasil dihapus.', 'info');
     }
 
     // =========================================================================
-    // COPY REPORT SUMMARY & UTILITIES
+    // 8. UTILITIES (COPY & TOAST)
     // =========================================================================
     function copyReportSummary() {
       if (!state.currentResult) return;
       const r = state.currentResult;
       const negatifText = r.poin_negatif?.length ? `\nPoin Negatif: ${r.poin_negatif.join('; ')}` : '';
-      const text = `🍎 *Hasil CekJajan Anak (${state.ageGroup})*\nProduk: ${r.nama_produk_terdeteksi}\nStatus: ${r.status_keamanan} (Skor ${normalizeHealthScore(r.skor_kesehatan)}/10)\nKesimpulan: ${r.ringkasan_singkat}${negatifText}\nSaran: ${r.saran_penyajian}`;
+      const text = `🍎 *Hasil CekJajan Anak (${state.ageGroup})*\nProduk: ${r.nama_produk_terdeteksi}\nStatus: ${r.status_keamanan} (Skor ${r.skor_kesehatan}/10)\nKesimpulan: ${r.ringkasan_singkat}${negatifText}\nSaran: ${r.saran_penyajian}`;
 
       const textarea = document.createElement('textarea');
       textarea.value = text;
@@ -1253,7 +1077,6 @@ Berikan output HANYA dalam format JSON valid sesuai skema yang ditentukan.`;
 
       if (type === 'error') {
         banner.className = 'mx-4 mt-3 px-4 py-3 rounded-2xl bg-rose-700 text-white text-xs font-medium shadow-lg flex items-center justify-between gap-2';
-        banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       } else if (type === 'success') {
         banner.className = 'mx-4 mt-3 px-4 py-3 rounded-2xl bg-emerald-700 text-white text-xs font-medium shadow-lg flex items-center justify-between gap-2';
       } else {
@@ -1261,8 +1084,7 @@ Berikan output HANYA dalam format JSON valid sesuai skema yang ditentukan.`;
       }
 
       clearTimeout(toastTimeout);
-      const duration = type === 'error' ? 7000 : 3500;
-      toastTimeout = setTimeout(() => hideToast(), duration);
+      toastTimeout = setTimeout(() => hideToast(), 4500);
     }
 
     function hideToast() {
