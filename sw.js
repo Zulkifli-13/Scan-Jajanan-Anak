@@ -1,9 +1,11 @@
-const CACHE_NAME = 'cekjajan-anak-v2';
+const CACHE_NAME = 'cekjajan-anak-v3';
 
 const CORE_ASSETS = [
   './',
   './index.html',
-  './manifest.json'
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {
