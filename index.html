@@ -188,8 +188,8 @@
           <p class="text-[10px] text-slate-400 mt-1">Membantu AI mengenali jenis produk jika merek tidak terlihat di foto komposisi</p>
         </div>
 
-        <!-- Hidden Native Camera/File Input -->
-        <input type="file" id="imageInput" accept="image/*" capture="environment" class="hidden" />
+        <!-- Hidden Native Camera/File Input (tanpa capture paksa agar kamera & galeri HP berjalan stabil) -->
+        <input type="file" id="imageInput" accept="image/*" class="hidden" />
 
         <!-- Upload Dropzone / Preview Area -->
         <div id="uploadDropzone" onclick="document.getElementById('imageInput').click()" class="cursor-pointer rounded-2xl border-2 border-dashed border-sage-500/50 bg-sage-50/60 hover:bg-sage-50 transition p-5 text-center relative overflow-hidden">
@@ -479,47 +479,63 @@
       if (!file) return;
 
       const originalSizeKB = Math.round(file.size / 1024);
+      showToast('Memuat & menyiapkan foto...');
+
       const reader = new FileReader();
+
+      reader.onerror = function () {
+        showToast('Gagal membaca file foto dari perangkat. Coba pilih foto lain.');
+      };
 
       reader.onload = function (e) {
         const img = new Image();
+
+        img.onerror = function () {
+          showToast('Format gambar tidak didukung oleh browser HP ini. Gunakan format JPG/PNG.');
+        };
+
         img.onload = function () {
-          const MAX_DIMENSION = 1024;
-          let width = img.width;
-          let height = img.height;
+          try {
+            const MAX_DIMENSION = 1024;
+            let width = img.width;
+            let height = img.height;
 
-          if (width > MAX_DIMENSION || height > MAX_DIMENSION) {
-            if (width > height) {
-              height = Math.round((height * MAX_DIMENSION) / width);
-              width = MAX_DIMENSION;
-            } else {
-              width = Math.round((width * MAX_DIMENSION) / height);
-              height = MAX_DIMENSION;
+            if (width > MAX_DIMENSION || height > MAX_DIMENSION) {
+              if (width > height) {
+                height = Math.round((height * MAX_DIMENSION) / width);
+                width = MAX_DIMENSION;
+              } else {
+                width = Math.round((width * MAX_DIMENSION) / height);
+                height = MAX_DIMENSION;
+              }
             }
+
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+
+            const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+            const base64Data = compressedDataUrl.split(',')[1];
+            const compressedSizeKB = Math.round((base64Data.length * 3) / 4 / 1024);
+
+            state.compressedBase64 = base64Data;
+            state.compressedMimeType = 'image/jpeg';
+
+            document.getElementById('imagePreview').src = compressedDataUrl;
+            document.getElementById('emptyUploadState').classList.add('hidden');
+            document.getElementById('previewUploadState').classList.remove('hidden');
+            document.getElementById('compressionStatsText').textContent =
+              `Siap kirim (${originalSizeKB} KB → ${compressedSizeKB} KB)`;
+
+            const btnAnalyze = document.getElementById('btnAnalyze');
+            btnAnalyze.disabled = false;
+            btnAnalyze.className = 'w-full py-3.5 px-4 rounded-2xl font-bold text-sm text-white bg-sage-600 hover:bg-sage-700 active:scale-[0.99] cursor-pointer shadow-md transition flex items-center justify-center gap-2';
+            hideToast();
+          } catch (err) {
+            showToast('Gagal memproses gambar di browser HP: ' + (err.message || 'Memori penuh'));
           }
-
-          const canvas = document.createElement('canvas');
-          canvas.width = width;
-          canvas.height = height;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, width, height);
-
-          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.82);
-          const base64Data = compressedDataUrl.split(',')[1];
-          const compressedSizeKB = Math.round((base64Data.length * 3) / 4 / 1024);
-
-          state.compressedBase64 = base64Data;
-          state.compressedMimeType = 'image/jpeg';
-
-          document.getElementById('imagePreview').src = compressedDataUrl;
-          document.getElementById('emptyUploadState').classList.add('hidden');
-          document.getElementById('previewUploadState').classList.remove('hidden');
-          document.getElementById('compressionStatsText').textContent =
-            `Siap kirim (${originalSizeKB} KB → ${compressedSizeKB} KB)`;
-
-          const btnAnalyze = document.getElementById('btnAnalyze');
-          btnAnalyze.disabled = false;
-          btnAnalyze.className = 'w-full py-3.5 px-4 rounded-2xl font-bold text-sm text-white bg-sage-600 hover:bg-sage-700 active:scale-[0.99] cursor-pointer shadow-md transition flex items-center justify-center gap-2';
         };
         img.src = e.target.result;
       };
@@ -567,14 +583,14 @@
         renderAnalysisResult(analysisData, true);
       } catch (error) {
         stopLoadingAnimation();
-        console.error('Gemini API Error:', error);
-        showToast('Gagal memproses foto dengan AI. Silakan periksa koneksi internet dan coba lagi.');
+        const detailMsg = error && error.message ? error.message : 'Koneksi terputus atau server sibuk';
+        showToast(`Gagal memproses foto (${detailMsg}). Pastikan dibuka lewat Preview/HTTPS dan coba lagi.`);
       }
     }
 
     async function callGeminiVisionAPI(base64Image, mimeType, ageGroup, allergies, customProductName = '') {
       const apiKey = ""; // Disediakan otomatis oleh runtime environment
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
 
       const systemInstruction = `Kamu adalah ahli gizi anak yang ramah, objektif, dan edukatif. Tugasmu adalah menganalisis foto komposisi (ingredients) dan tabel informasi nilai gizi dari kemasan makanan/snack anak.
 
@@ -689,13 +705,20 @@ Gunakan bahasa Indonesia yang hangat, mudah dipahami orang tua, tanpa menakut-na
           });
 
           if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
+            let errDetail = `HTTP ${response.status}`;
+            try {
+              const errJson = await response.json();
+              if (errJson?.error?.message) {
+                errDetail += `: ${errJson.error.message}`;
+              }
+            } catch (_) {}
+            throw new Error(errDetail);
           }
 
           const result = await response.json();
           const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
           if (!rawText) {
-            throw new Error('Respons AI kosong');
+            throw new Error('Respons AI kosong atau terblokir filter');
           }
 
           return JSON.parse(rawText);
@@ -1046,11 +1069,12 @@ Gunakan bahasa Indonesia yang hangat, mudah dipahami orang tua, tanpa menakut-na
       const banner = document.getElementById('toastBanner');
       document.getElementById('toastMessage').textContent = message;
       banner.classList.remove('hidden');
+      banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 
       if (toastTimeout) clearTimeout(toastTimeout);
       toastTimeout = setTimeout(() => {
         hideToast();
-      }, 3500);
+      }, 6000);
     }
 
     function hideToast() {
