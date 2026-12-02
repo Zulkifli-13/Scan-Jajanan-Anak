@@ -79,6 +79,41 @@
             <p class="text-xs text-emerald-50 mt-1">Pindai komposisi kemasan sebelum si kecil ngemil</p>
           </div>
         </div>
+
+        <!-- Optional Personal API Key Toggle Button -->
+        <button type="button" id="btnToggleApiDrawer" onclick="toggleApiKeyDrawer()" title="Gunakan API Key Pribadi (Opsional)" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-[11px] font-bold flex items-center gap-1 transition">
+          <span>🔑</span>
+          <span id="apiKeyStatusBadge">API</span>
+        </button>
+      </div>
+
+      <!-- Optional Personal API Key Collapsible Drawer -->
+      <div id="apiKeyDrawer" class="hidden mt-3.5 p-3.5 rounded-2xl bg-black/25 backdrop-blur-md border border-white/20 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <label for="customApiKeyInput" class="text-[11px] font-bold text-white uppercase tracking-wider">
+            Gemini API Key Pribadi (Opsional)
+          </label>
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-amber-200 hover:underline">
+            Dapatkan Key ↗
+          </a>
+        </div>
+        <div class="flex gap-1.5">
+          <input
+            type="password"
+            id="customApiKeyInput"
+            placeholder="Tempel AIzaSy... jika pakai key sendiri"
+            class="flex-1 min-w-0 px-3 py-2 rounded-xl text-xs text-slate-900 bg-white placeholder:text-slate-400 focus:outline-none"
+          />
+          <button type="button" onclick="saveCustomApiKey()" class="px-3 py-2 rounded-xl bg-amber-300 hover:bg-amber-400 text-amber-950 text-xs font-extrabold transition shrink-0">
+            Simpan
+          </button>
+          <button type="button" id="btnResetApiKey" onclick="resetCustomApiKey()" class="hidden px-2.5 py-2 rounded-xl bg-white/20 hover:bg-white/30 text-white text-xs font-bold transition shrink-0" title="Kembali ke API bawaan">
+            Reset
+          </button>
+        </div>
+        <p id="apiKeyModeHint" class="text-[10px] text-emerald-100 leading-relaxed">
+          Kosongkan untuk memakai API bawaan aplikasi. Isi jika ingin memakai kuota API Key pribadi Anda.
+        </p>
       </div>
 
       <!-- Navigation Tabs -->
@@ -402,6 +437,7 @@
     const DEFAULT_GEMINI_API_KEY = "";
 
     const STORAGE_KEY = 'cekjajan_anak_history_v1';
+    const CUSTOM_API_STORAGE_KEY = 'cekjajan_anak_custom_api_key_v1';
 
     const state = {
       ageGroup: '4-6 Tahun',
@@ -416,11 +452,83 @@
     // INITIALIZATION & EVENT LISTENERS
     // =========================================================================
     document.addEventListener('DOMContentLoaded', () => {
+      initApiKeyUI();
       loadHistoryFromStorage();
       setupNavigationTabs();
       setupProfileSelectors();
       setupImageUpload();
     });
+
+    function getActiveGeminiApiKey() {
+      try {
+        const userKey = (localStorage.getItem(CUSTOM_API_STORAGE_KEY) || '').trim();
+        if (userKey) return userKey;
+      } catch (_) {}
+      return DEFAULT_GEMINI_API_KEY.trim();
+    }
+
+    function initApiKeyUI() {
+      const input = document.getElementById('customApiKeyInput');
+      const resetBtn = document.getElementById('btnResetApiKey');
+      const badge = document.getElementById('apiKeyStatusBadge');
+      const hint = document.getElementById('apiKeyModeHint');
+
+      let savedUserKey = '';
+      try {
+        savedUserKey = (localStorage.getItem(CUSTOM_API_STORAGE_KEY) || '').trim();
+      } catch (_) {}
+
+      if (savedUserKey) {
+        input.value = savedUserKey;
+        resetBtn.classList.remove('hidden');
+        badge.textContent = 'API Pribadi';
+        hint.textContent = 'Saat ini menggunakan API Key pribadi yang tersimpan di perangkat ini.';
+      } else {
+        input.value = '';
+        resetBtn.classList.add('hidden');
+        badge.textContent = 'API';
+        hint.textContent = 'Kosongkan untuk memakai API bawaan aplikasi. Isi jika ingin memakai kuota API Key pribadi Anda.';
+      }
+    }
+
+    function toggleApiKeyDrawer(forceOpen = null) {
+      const drawer = document.getElementById('apiKeyDrawer');
+      if (forceOpen === true) {
+        drawer.classList.remove('hidden');
+      } else if (forceOpen === false) {
+        drawer.classList.add('hidden');
+      } else {
+        drawer.classList.toggle('hidden');
+      }
+    }
+
+    function saveCustomApiKey() {
+      const input = document.getElementById('customApiKeyInput');
+      const val = input.value.trim();
+
+      try {
+        if (val) {
+          localStorage.setItem(CUSTOM_API_STORAGE_KEY, val);
+          showToast('API Key pribadi berhasil disimpan di perangkat ini.', 'success');
+        } else {
+          localStorage.removeItem(CUSTOM_API_STORAGE_KEY);
+          showToast('Kembali menggunakan API Key bawaan aplikasi.', 'info');
+        }
+      } catch (_) {
+        showToast('Gagal menyimpan ke penyimpanan browser.', 'error');
+      }
+
+      initApiKeyUI();
+      toggleApiKeyDrawer(false);
+    }
+
+    function resetCustomApiKey() {
+      try {
+        localStorage.removeItem(CUSTOM_API_STORAGE_KEY);
+      } catch (_) {}
+      initApiKeyUI();
+      showToast('API Key pribadi dihapus, kembali ke pengaturan default.', 'info');
+    }
 
     function setupNavigationTabs() {
       const tabScan = document.getElementById('tabScan');
@@ -653,12 +761,17 @@
         btnAnalyze.disabled = false;
 
         const errMsg = error && error.message ? error.message : 'Terjadi gangguan jaringan.';
-        showToast(`Gagal memproses foto (${errMsg}). Pastikan dibuka lewat Preview/HTTPS dan coba lagi.`, 'error');
+        if (errMsg.includes('403') || errMsg.includes('API key') || errMsg.includes('400')) {
+          toggleApiKeyDrawer(true);
+          showToast(`Akses AI ditolak (${errMsg}). Pastikan DEFAULT_GEMINI_API_KEY sudah diisi atau masukkan API Key pribadi di atas.`, 'error');
+        } else {
+          showToast(`Gagal memproses foto (${errMsg}). Pastikan koneksi internet stabil dan coba lagi.`, 'error');
+        }
       }
     }
 
     async function callGeminiVisionAPI(base64Image, mimeType, ageGroup, allergies, customProductName = '') {
-      const apiKey = DEFAULT_GEMINI_API_KEY.trim(); // Menggunakan API Key bawaan milik Anda
+      const apiKey = getActiveGeminiApiKey(); // Memakai API Key pribadi jika diisi, atau fallback ke DEFAULT_GEMINI_API_KEY
       const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
 
       const systemInstruction = `Kamu adalah ahli gizi anak yang ramah, objektif, dan edukatif. Tugasmu adalah menganalisis foto komposisi (ingredients) dan tabel informasi nilai gizi dari kemasan makanan/snack anak.
