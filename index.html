@@ -238,7 +238,7 @@
 
         <!-- Rentang Usia (Kategori Indonesia) -->
         <div>
-          <label class="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Kategori Usia (Standar Indonesia)</label>
+          <label class="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Kategori Usia</label>
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="ageSelectorContainer">
             <button type="button" data-age="Bayi (0–1 Tahun)" class="age-btn py-2 px-2.5 rounded-2xl text-left border border-slate-200 bg-slate-50 text-slate-600 hover:border-sage-500 transition">
               <div class="text-xs font-bold leading-tight">👶 Bayi</div>
@@ -248,9 +248,9 @@
               <div class="text-xs font-bold leading-tight">🧒 Balita</div>
               <div class="text-[10px] opacity-80 mt-0.5">1–5 tahun</div>
             </button>
-            <button type="button" data-age="Anak (5–11 Tahun)" class="age-btn active py-2 px-2.5 rounded-2xl text-left border-2 border-sage-500 bg-sage-50 text-sage-700 shadow-sm transition">
-              <div class="text-xs font-extrabold leading-tight">🎒 Anak</div>
-              <div class="text-[10px] opacity-90 mt-0.5">5–11 tahun</div>
+            <button type="button" data-age="Anak (5–11 Tahun)" class="age-btn py-2 px-2.5 rounded-2xl text-left border border-slate-200 bg-slate-50 text-slate-600 hover:border-sage-500 transition">
+              <div class="text-xs font-bold leading-tight">🎒 Anak</div>
+              <div class="text-[10px] opacity-80 mt-0.5">5–11 tahun</div>
             </button>
             <button type="button" data-age="Remaja (10–19 Tahun)" class="age-btn py-2 px-2.5 rounded-2xl text-left border border-slate-200 bg-slate-50 text-slate-600 hover:border-sage-500 transition">
               <div class="text-xs font-bold leading-tight">🧑 Remaja</div>
@@ -271,7 +271,7 @@
         <div>
           <label class="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Jenis Kelamin</label>
           <div class="grid grid-cols-2 gap-2" id="genderSelectorContainer">
-            <button type="button" data-gender="Laki-laki" class="gender-btn active py-2.5 px-3 rounded-2xl text-xs font-extrabold border-2 border-sage-500 bg-sage-50 text-sage-700 shadow-sm transition flex items-center justify-center gap-1.5">
+            <button type="button" data-gender="Laki-laki" class="gender-btn py-2.5 px-3 rounded-2xl text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-600 hover:border-sage-500 transition flex items-center justify-center gap-1.5">
               <span>👦</span>
               <span>Laki-laki</span>
             </button>
@@ -723,8 +723,8 @@
     // 3. APPLICATION STATE & INISIALISASI
     // =========================================================================
     const state = {
-      ageGroup: 'Anak (5–11 Tahun)',
-      gender: 'Laki-laki',
+      ageGroup: '',
+      gender: '',
       femaleCondition: 'Normal',
       allergies: [],
       imageBase64: null,
@@ -935,6 +935,18 @@
         if (!apiKey) {
           showToast('Silakan masukkan Google Gemini API Key terlebih dahulu.', 'error');
           toggleApiKeyModal(true);
+          return;
+        }
+
+        if (!state.ageGroup) {
+          showToast('Silakan pilih Kategori Usia terlebih dahulu pada bagian Profil.', 'error');
+          document.getElementById('ageSelectorContainer').scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+
+        if (!state.gender) {
+          showToast('Silakan pilih Jenis Kelamin terlebih dahulu pada bagian Profil.', 'error');
+          document.getElementById('genderSelectorContainer').scrollIntoView({ behavior: 'smooth', block: 'center' });
           return;
         }
 
