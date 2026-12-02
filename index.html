@@ -73,9 +73,22 @@
     <header class="sticky top-0 z-30 bg-gradient-to-br from-sage-600 via-sage-500 to-teal-600 text-white px-4 pt-5 pb-4 rounded-b-3xl shadow-lg">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-10 h-10 shrink-0 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center shadow-inner border border-white/30">
-            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          <!-- Logo Kustom Line-Art Cek Jajan -->
+          <div class="w-11 h-11 shrink-0 rounded-2xl bg-[#163D24] shadow-md flex items-center justify-center p-1.5 border border-emerald-300/30">
+            <svg class="w-full h-full" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Garis Tonjolan Flash Kamera -->
+              <rect x="13" y="15" width="5.5" height="2.5" rx="1.25" fill="#9AF066" />
+              <!-- Garis Luar Kamera Modern dengan Celah -->
+              <path d="M51 35V24C51 21.7909 49.2091 20 47 20H41.5L39.2 16.5C38.6 15.6 37.6 15 36.5 15H24.5C23.4 15 22.4 15.6 21.8 16.5L19.5 20H14C11.7909 20 10 21.7909 10 24V44C10 46.2091 11.7909 48 14 48H35" stroke="#9AF066" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" />
+              <!-- Lensa Melingkar + Centang Menyambung -->
+              <path d="M35 48C27.268 48 21 41.732 21 34C21 26.268 27.268 20 35 20C37.2 20 39.28 20.51 41.13 21.41" stroke="#9AF066" stroke-width="3.6" stroke-linecap="round" />
+              <path d="M27.5 34.5L32.2 39.2L49.5 19.5" stroke="#9AF066" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" />
+              <!-- Biskuit Line-Art di Sudut Kanan Bawah -->
+              <path d="M47.5 37.5C51.6421 37.5 55 40.8579 55 45C55 49.1421 51.6421 52.5 47.5 52.5C43.3579 52.5 40 49.1421 40 45C40 43.3 40.57 41.73 41.52 40.47C42.3 41.2 43.4 41.4 44.3 40.9C45.2 40.4 45.5 39.3 45.1 38.4C45.85 37.83 46.64 37.5 47.5 37.5Z" stroke="#9AF066" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="45.2" cy="44" r="1.4" fill="#9AF066" />
+              <circle cx="49.5" cy="43.5" r="1.4" fill="#9AF066" />
+              <circle cx="46.2" cy="48.2" r="1.4" fill="#9AF066" />
+              <circle cx="50.2" cy="47.8" r="1.4" fill="#9AF066" />
             </svg>
           </div>
           <div class="min-w-0">
@@ -692,25 +705,86 @@
       canvas.height = size;
       const ctx = canvas.getContext('2d');
 
-      const grad = ctx.createLinearGradient(0, 0, size, size);
-      grad.addColorStop(0, '#238249');
-      grad.addColorStop(1, '#0D9488');
-      ctx.fillStyle = grad;
+      // Latar belakang hijau tua gelap sesuai referensi
+      ctx.fillStyle = '#163D24';
       ctx.fillRect(0, 0, size, size);
 
-      ctx.strokeStyle = 'rgba(255,255,255,0.95)';
-      ctx.lineWidth = Math.round(size * 0.065);
-      ctx.beginPath();
-      ctx.arc(size / 2, size / 2, size * 0.31, 0, Math.PI * 2);
-      ctx.stroke();
+      const scale = size / 100;
+      ctx.save();
+      ctx.translate(size * 0.14, size * 0.08);
+      ctx.scale(scale * 1.12, scale * 1.12);
 
+      ctx.strokeStyle = '#9AF066';
+      ctx.fillStyle = '#9AF066';
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
+
+      // Tonjolan Flash Kamera
       ctx.beginPath();
-      ctx.moveTo(size * 0.36, size * 0.51);
-      ctx.lineTo(size * 0.46, size * 0.61);
-      ctx.lineTo(size * 0.65, size * 0.41);
+      ctx.roundRect(13, 15, 5.5, 2.5, 1.25);
+      ctx.fill();
+
+      // Garis Luar Kamera Modern
+      ctx.lineWidth = 3.6;
+      ctx.beginPath();
+      ctx.moveTo(51, 35);
+      ctx.lineTo(51, 24);
+      ctx.arcTo(51, 20, 47, 20, 4);
+      ctx.lineTo(41.5, 20);
+      ctx.lineTo(39.2, 16.5);
+      ctx.quadraticCurveTo(38.2, 15, 36.5, 15);
+      ctx.lineTo(24.5, 15);
+      ctx.quadraticCurveTo(22.8, 15, 21.8, 16.5);
+      ctx.lineTo(19.5, 20);
+      ctx.lineTo(14, 20);
+      ctx.arcTo(10, 20, 10, 24, 4);
+      ctx.lineTo(10, 44);
+      ctx.arcTo(10, 48, 14, 48, 4);
+      ctx.lineTo(35, 48);
       ctx.stroke();
+
+      // Lensa Melingkar + Centang Menyambung
+      ctx.beginPath();
+      ctx.arc(35, 34, 14, Math.PI * 0.5, Math.PI * 1.68, false);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(27.5, 34.5);
+      ctx.lineTo(32.2, 39.2);
+      ctx.lineTo(49.5, 19.5);
+      ctx.stroke();
+
+      // Biskuit Line-Art di Sudut Kanan Bawah
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.arc(47.5, 45, 7.5, -Math.PI * 0.35, Math.PI * 1.22, false);
+      ctx.quadraticCurveTo(43.8, 41.8, 45.1, 38.4);
+      ctx.stroke();
+
+      // Titik-titik chocochip pada biskuit
+      [
+        [45.2, 44],
+        [49.5, 43.5],
+        [46.2, 48.2],
+        [50.2, 47.8]
+      ].forEach(([cx, cy]) => {
+        ctx.beginPath();
+        ctx.arc(cx, cy, 1.35, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      ctx.restore();
+
+      // Teks "Cek Jajan" & subjudul di bagian bawah ikon
+      ctx.font = `800 ${Math.round(size * 0.125)}px Inter, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillText('Cek Jajan', size * 0.5, size * 0.81);
+
+      ctx.font = `600 ${Math.round(size * 0.042)}px Inter, sans-serif`;
+      ctx.fillStyle = '#9AF066';
+      ctx.fillText('KENALI MAKANANMU', size * 0.5, size * 0.90);
 
       const link = document.createElement('a');
       link.download = `icon-${size}.png`;
