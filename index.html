@@ -621,6 +621,20 @@
     // =========================================================================
     let deferredInstallPrompt = null;
 
+    function isAppInstalledMode() {
+      return window.matchMedia('(display-mode: standalone)').matches ||
+        window.matchMedia('(display-mode: fullscreen)').matches ||
+        window.navigator.standalone === true;
+    }
+
+    function syncInstallButtonVisibility() {
+      const btnInstall = document.getElementById('btnInstallPwa');
+      if (!btnInstall) return;
+      if (isAppInstalledMode()) {
+        btnInstall.classList.add('hidden');
+      }
+    }
+
     if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js', { scope: './' })
@@ -720,6 +734,7 @@
     };
 
     document.addEventListener('DOMContentLoaded', () => {
+      syncInstallButtonVisibility();
       updateApiKeyBadge();
       loadHistoryFromStorage();
       setupNavigationTabs();
