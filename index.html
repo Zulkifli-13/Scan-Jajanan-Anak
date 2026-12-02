@@ -4,15 +4,20 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>CekJajan Anak v1.0.0 — Pemindai Komposisi Snack AI</title>
-  <!-- Konfigurasi PWA (Progressive Web App) agar bisa diinstall ke HP -->
+  <!-- Konfigurasi Layar & Warna Status Bar HP -->
   <meta name="theme-color" content="#238249" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="CekJajan" />
+
+  <!-- Dukungan Layar Penuh (Standalone) Android & iOS -->
   <meta name="mobile-web-app-capable" content="yes" />
-  <link id="pwaManifestLink" rel="manifest" />
-  <link id="appleTouchIconLink" rel="apple-touch-icon" />
-  <link id="faviconLink" rel="icon" type="image/svg+xml" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="CekJajan" />
+
+  <!-- Menghubungkan Manifest & Ikon Aplikasi Standar -->
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Memuat file database lokal sebagai referensi tambahan (opsional jika file tidak ada) -->
   <script src="./database.js" onerror="console.info('database.js opsional tidak ditemukan, lanjut mode standar.')"></script>
@@ -494,180 +499,46 @@
 
   <script>
     // =========================================================================
-    // 1. KONFIGURASI STORAGE & API KEY
-    // =========================================================================
-    const STORAGE_KEY = 'cekjajan_anak_ai_history_v1';
-    const API_KEY_STORAGE = 'cekjajan_gemini_api_key_v1';
-    const HARDCODED_API_KEY = '';
-
-    function getActiveApiKey() {
-      try {
-        const saved = localStorage.getItem(API_KEY_STORAGE) || '';
-        return (saved || HARDCODED_API_KEY).trim();
-      } catch (e) {
-        return HARDCODED_API_KEY.trim();
-      }
-    }
-
-    function updateApiKeyBadge() {
-      const hasKey = Boolean(getActiveApiKey());
-      const badgeText = document.getElementById('apiKeyStatusText');
-      const btn = document.getElementById('btnOpenApiModal');
-      if (hasKey) {
-        badgeText.textContent = 'Key Aktif';
-        btn.className = 'shrink-0 px-2.5 py-2 rounded-xl bg-emerald-400/25 hover:bg-emerald-400/35 border border-emerald-200/50 text-[11px] font-bold flex items-center gap-1 transition';
-      } else {
-        badgeText.textContent = 'Set Key';
-        btn.className = 'shrink-0 px-2.5 py-2 rounded-xl bg-amber-400 text-amber-950 hover:bg-amber-300 border border-amber-200 text-[11px] font-extrabold flex items-center gap-1 shadow-sm transition';
-      }
-    }
-
-    function toggleApiKeyModal(show) {
-      const modal = document.getElementById('apiKeyModal');
-      if (show) {
-        try {
-          document.getElementById('apiKeyInput').value = localStorage.getItem(API_KEY_STORAGE) || '';
-        } catch (e) {}
-        modal.classList.remove('hidden');
-      } else {
-        modal.classList.add('hidden');
-      }
-    }
-
-    function saveApiKeyFromModal() {
-      const val = document.getElementById('apiKeyInput').value.trim();
-      if (!val) {
-        showToast('Silakan tempel kode API Key terlebih dahulu.', 'error');
-        return;
-      }
-      try {
-        localStorage.setItem(API_KEY_STORAGE, val);
-      } catch (e) {}
-      updateApiKeyBadge();
-      toggleApiKeyModal(false);
-      showToast('API Key Gemini berhasil disimpan!', 'success');
-    }
-
-    function removeSavedApiKey() {
-      try {
-        localStorage.removeItem(API_KEY_STORAGE);
-      } catch (e) {}
-      document.getElementById('apiKeyInput').value = '';
-      updateApiKeyBadge();
-      showToast('API Key dihapus dari browser.', 'info');
-    }
-
-    // =========================================================================
-    // 2. APPLICATION STATE
-    // =========================================================================
-    const state = {
-      ageGroup: '4-6 Tahun',
-      allergies: [],
-      imageBase64: null,
-      imageMimeType: 'image/jpeg',
-      currentResult: null,
-      history: []
-    };
-
-    document.addEventListener('DOMContentLoaded', () => {
-      setupPWASupport();
-      updateApiKeyBadge();
-      loadHistoryFromStorage();
-      setupNavigationTabs();
-      setupProfileSelectors();
-      setupImageUploader();
-      setupAnalyzeButton();
-
-      // Buka modal otomatis jika API key belum terpasang
-      if (!getActiveApiKey()) {
-        toggleApiKeyModal(true);
-      }
-    });
-
-    // =========================================================================
-    // 2B. PWA (PROGRESSIVE WEB APP) SETUP — INSTALL KE HP
+    // 2B. PWA (PROGRESSIVE WEB APP) SETUP — STANDAR FILE FISIK (manifest & sw.js)
     // =========================================================================
     let deferredInstallPrompt = null;
 
     function setupPWASupport() {
-      // 1. Buat ikon aplikasi berbasis SVG & Canvas (untuk Android & iOS Home Screen)
-      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-        <defs>
-          <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#2E9E5B"/>
-            <stop offset="100%" stop-color="#0D9488"/>
-          </linearGradient>
-        </defs>
-        <rect width="512" height="512" rx="115" fill="url(#bg)"/>
-        <circle cx="256" cy="256" r="150" fill="none" stroke="#ffffff" stroke-width="34"/>
-        <path d="M188 262 L236 310 L332 206" fill="none" stroke="#FCD34D" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>`;
+      const btnInstall = document.getElementById('btnInstallPwa');
+      const nativeBox = document.getElementById('nativeInstallPromptBox');
 
-      const svgDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
-      document.getElementById('faviconLink').href = svgDataUrl;
-
-      // Render PNG 512x512 via Canvas agar kompatibel penuh dengan manifest & iOS Apple Touch Icon
-      const canvas = document.createElement('canvas');
-      canvas.width = 512;
-      canvas.height = 512;
-      const ctx = canvas.getContext('2d');
-      const img = new Image();
-      img.onload = () => {
-        ctx.drawImage(img, 0, 0, 512, 512);
-        const pngIconUrl = canvas.toDataURL('image/png');
-        document.getElementById('appleTouchIconLink').href = pngIconUrl;
-
-        // 2. Buat Web App Manifest dinamis
-        const manifest = {
-          name: 'CekJajan Anak — Pemindai Gizi AI',
-          short_name: 'CekJajan',
-          description: 'Pindai komposisi kemasan & makanan jajanan anak dengan AI sebelum si kecil ngemil.',
-          start_url: window.location.href,
-          display: 'standalone',
-          orientation: 'portrait',
-          background_color: '#FDFBF7',
-          theme_color: '#238249',
-          icons: [
-            {
-              src: pngIconUrl,
-              sizes: '512x512',
-              type: 'image/png',
-              purpose: 'any maskable'
-            }
-          ]
-        };
-
-        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-        const manifestUrl = URL.createObjectURL(manifestBlob);
-        document.getElementById('pwaManifestLink').href = manifestUrl;
-      };
-      img.src = svgDataUrl;
-
-      // 3. Daftarkan Service Worker ringan via Blob (jika diakses lewat HTTPS/localhost)
-      if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
-        const swCode = `
-          self.addEventListener('install', (e) => self.skipWaiting());
-          self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
-          self.addEventListener('fetch', (e) => {
-            e.respondWith(fetch(e.request).catch(() => new Response('Offline')));
-          });
-        `;
-        const swBlob = new Blob([swCode], { type: 'application/javascript' });
-        const swUrl = URL.createObjectURL(swBlob);
-        navigator.serviceWorker.register(swUrl).catch(() => {});
+      // 1. Mendaftarkan Service Worker fisik (./sw.js)
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js', { scope: './' })
+            .then((reg) => console.log('Service Worker aktif:', reg.scope))
+            .catch((err) => console.warn('Service Worker belum aktif (pastikan di-host via HTTPS):', err));
+        });
       }
 
-      // 4. Tangkap event install bawaan Android Chrome
+      // 2. Menangkap event instalasi resmi dari Chrome Android
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         deferredInstallPrompt = e;
-        const nativeBox = document.getElementById('nativeInstallPromptBox');
-        if (nativeBox) nativeBox.classList.remove('hidden');
+
+        if (btnInstall) {
+          btnInstall.classList.remove('hidden');
+        }
+        if (nativeBox) {
+          nativeBox.classList.remove('hidden');
+        }
       });
 
-      // Sembunyikan tombol Install jika aplikasi sudah berjalan dalam mode terinstal (Standalone)
+      // 3. Sembunyikan tombol jika aplikasi baru saja terinstal
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        if (btnInstall) btnInstall.classList.add('hidden');
+        if (nativeBox) nativeBox.classList.add('hidden');
+        showToast('Aplikasi CekJajan berhasil dipasang di HP!', 'success');
+      });
+
+      // 4. Sembunyikan tombol Install jika sudah dibuka dalam mode aplikasi penuh (Standalone)
       if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
-        const btnInstall = document.getElementById('btnInstallPwa');
         if (btnInstall) btnInstall.classList.add('hidden');
       }
     }
@@ -688,7 +559,6 @@
       deferredInstallPrompt.prompt();
       const { outcome } = await deferredInstallPrompt.userChoice;
       if (outcome === 'accepted') {
-        showToast('Aplikasi CekJajan sedang dipasang ke HP!', 'success');
         document.getElementById('btnInstallPwa').classList.add('hidden');
       }
       deferredInstallPrompt = null;
