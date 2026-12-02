@@ -15,7 +15,8 @@
 
   <!-- Menghubungkan Manifest & Ikon Aplikasi -->
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23238249'/%3E%3Ccircle cx='256' cy='256' r='148' fill='none' stroke='%23ffffff' stroke-width='36'/%3E%3Cpath d='M196 258l42 42 84-88' fill='none' stroke='%23ffffff' stroke-width='36' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
 
   <script src="https://cdn.tailwindcss.com"></script>
@@ -192,6 +193,22 @@
               <li>Gulir ke bawah dan pilih <strong>"Tambahkan ke Layar Utama"</strong> (Add to Home Screen).</li>
               <li>Ketuk <strong>Tambah (Add)</strong> di pojok kanan atas.</li>
             </ol>
+          </div>
+
+          <!-- Generator Ikon PNG Resmi untuk Admin/Developer -->
+          <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200/80 space-y-2">
+            <p class="font-extrabold text-amber-900 text-[11px]">🛠️ Setup GitHub Pages (Wajib untuk WebAPK):</p>
+            <p class="text-[10px] text-amber-800 leading-relaxed">
+              Agar Android menginstalnya sebagai <strong>Aplikasi Penuh</strong> (bukan shortcut), unduh 2 ikon PNG ini lalu upload ke folder GitHub yang sama dengan <code>index.html</code>:
+            </p>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="downloadGeneratedIcon(192)" class="py-1.5 px-2.5 rounded-xl bg-white border border-amber-300 text-amber-900 text-[11px] font-bold hover:bg-amber-100 transition">
+                ⬇️ icon-192.png
+              </button>
+              <button type="button" onclick="downloadGeneratedIcon(512)" class="py-1.5 px-2.5 rounded-xl bg-white border border-amber-300 text-amber-900 text-[11px] font-bold hover:bg-amber-100 transition">
+                ⬇️ icon-512.png
+              </button>
+            </div>
           </div>
         </div>
 
@@ -647,6 +664,51 @@
       } else {
         modal.classList.add('hidden');
       }
+    }
+
+    function downloadGeneratedIcon(size) {
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+
+      // Background hijau sage melengkung (rounded square)
+      const radius = size * 0.22;
+      ctx.fillStyle = '#238249';
+      ctx.beginPath();
+      ctx.moveTo(radius, 0);
+      ctx.lineTo(size - radius, 0);
+      ctx.quadraticCurveTo(size, 0, size, radius);
+      ctx.lineTo(size, size - radius);
+      ctx.quadraticCurveTo(size, size, size - radius, size);
+      ctx.lineTo(radius, size);
+      ctx.quadraticCurveTo(0, size, 0, size - radius);
+      ctx.lineTo(0, radius);
+      ctx.quadraticCurveTo(0, 0, radius, 0);
+      ctx.closePath();
+      ctx.fill();
+
+      // Lingkaran & tanda centang putih di tengah
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = size * 0.07;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      ctx.beginPath();
+      ctx.arc(size / 2, size / 2, size * 0.29, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(size * 0.38, size * 0.50);
+      ctx.lineTo(size * 0.46, size * 0.58);
+      ctx.lineTo(size * 0.63, size * 0.41);
+      ctx.stroke();
+
+      const link = document.createElement('a');
+      link.download = `icon-${size}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast(`Berhasil mengunduh icon-${size}.png!`, 'success');
     }
 
     // =========================================================================
