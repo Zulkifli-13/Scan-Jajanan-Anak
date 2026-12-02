@@ -1,11 +1,9 @@
-const CACHE_NAME = 'cekjajan-anak-v1';
+const CACHE_NAME = 'cekjajan-anak-v2';
 
 const CORE_ASSETS = [
   './',
   './index.html',
-  './manifest.json',
-  './icon-192.png',
-  './icon-512.png'
+  './manifest.json'
 ];
 
 self.addEventListener('install', (event) => {
@@ -31,8 +29,6 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
-
-  // Jangan cache panggilan API Gemini (POST sudah dilewati di atas, tapi pastikan aman)
   if (event.request.url.includes('generativelanguage.googleapis.com')) return;
 
   event.respondWith(
