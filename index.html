@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>CekJajan Anak v1.0.0 — Pemindai Komposisi Snack AI</title>
+  <title>Cek Jajan V.1.1 — Kenali makananmu sebelum dimakan</title>
   <!-- Konfigurasi Layar & Warna Status Bar HP -->
   <meta name="theme-color" content="#238249" />
 
@@ -80,10 +80,10 @@
           </div>
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
-              <h1 class="text-base font-extrabold tracking-tight leading-none truncate">CekJajan Anak</h1>
-              <span class="shrink-0 text-[9px] font-extrabold tracking-wider bg-amber-300 text-amber-950 px-1.5 py-0.5 rounded-full">v1.0</span>
+              <h1 class="text-base font-extrabold tracking-tight leading-none truncate">Cek Jajan</h1>
+              <span class="shrink-0 text-[9px] font-extrabold tracking-wider bg-amber-300 text-amber-950 px-1.5 py-0.5 rounded-full">V.1.1</span>
             </div>
-            <p class="text-[11px] text-emerald-50/90 mt-1 truncate">Pindai komposisi kemasan & jajanan</p>
+            <p class="text-[11px] text-emerald-50/90 mt-1 truncate">Kenali makananmu sebelum dimakan</p>
           </div>
         </div>
 
@@ -227,28 +227,43 @@
     <!-- MAIN VIEW 1: PINDAI SNACK -->
     <main id="viewScan" class="flex-1 px-4 pt-4 pb-10 space-y-4">
 
-      <!-- 1. Profil Si Kecil -->
+      <!-- 1. Profil Pengguna -->
       <section class="bg-white rounded-3xl p-4 shadow-sm border border-cream-200 space-y-3.5">
         <div class="flex items-center gap-2">
-          <span class="w-7 h-7 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center text-sm">👶</span>
+          <span class="w-7 h-7 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center text-sm">👤</span>
           <div>
-            <h2 class="text-sm font-bold text-slate-800">Profil Si Kecil</h2>
-            <p class="text-[11px] text-slate-500">Batas gula, garam & alergi disesuaikan otomatis</p>
+            <h2 class="text-sm font-bold text-slate-800">Profil Konsumen</h2>
+            <p class="text-[11px] text-slate-500">Batas gula, garam, tekstur & alergi disesuaikan otomatis</p>
           </div>
         </div>
 
-        <!-- Rentang Usia Anak -->
+        <!-- Rentang Usia (Kategori Indonesia) -->
         <div>
-          <label class="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Rentang Usia Anak</label>
-          <div class="grid grid-cols-3 gap-2" id="ageSelectorContainer">
-            <button type="button" data-age="1-3 Tahun" class="age-btn py-2.5 px-2 rounded-2xl text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-600 hover:border-sage-500 transition">
-              1–3 Tahun
+          <label class="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Kategori Usia (Standar Indonesia)</label>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="ageSelectorContainer">
+            <button type="button" data-age="Bayi (0–1 Tahun)" class="age-btn py-2 px-2.5 rounded-2xl text-left border border-slate-200 bg-slate-50 text-slate-600 hover:border-sage-500 transition">
+              <div class="text-xs font-bold leading-tight">👶 Bayi</div>
+              <div class="text-[10px] opacity-80 mt-0.5">0–1 tahun</div>
             </button>
-            <button type="button" data-age="4-6 Tahun" class="age-btn active py-2.5 px-2 rounded-2xl text-xs font-bold border-2 border-sage-500 bg-sage-50 text-sage-700 shadow-sm transition">
-              4–6 Tahun
+            <button type="button" data-age="Balita (1–5 Tahun)" class="age-btn py-2 px-2.5 rounded-2xl text-left border border-slate-200 bg-slate-50 text-slate-600 hover:border-sage-500 transition">
+              <div class="text-xs font-bold leading-tight">🧒 Balita</div>
+              <div class="text-[10px] opacity-80 mt-0.5">1–5 tahun</div>
             </button>
-            <button type="button" data-age="7-12 Tahun" class="age-btn py-2.5 px-2 rounded-2xl text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-600 hover:border-sage-500 transition">
-              7–12 Tahun
+            <button type="button" data-age="Anak (5–11 Tahun)" class="age-btn active py-2 px-2.5 rounded-2xl text-left border-2 border-sage-500 bg-sage-50 text-sage-700 shadow-sm transition">
+              <div class="text-xs font-extrabold leading-tight">🎒 Anak</div>
+              <div class="text-[10px] opacity-90 mt-0.5">5–11 tahun</div>
+            </button>
+            <button type="button" data-age="Remaja (10–19 Tahun)" class="age-btn py-2 px-2.5 rounded-2xl text-left border border-slate-200 bg-slate-50 text-slate-600 hover:border-sage-500 transition">
+              <div class="text-xs font-bold leading-tight">🧑 Remaja</div>
+              <div class="text-[10px] opacity-80 mt-0.5">10–19 tahun</div>
+            </button>
+            <button type="button" data-age="Dewasa (19–59 Tahun)" class="age-btn py-2 px-2.5 rounded-2xl text-left border border-slate-200 bg-slate-50 text-slate-600 hover:border-sage-500 transition">
+              <div class="text-xs font-bold leading-tight">💼 Dewasa</div>
+              <div class="text-[10px] opacity-80 mt-0.5">19–59 tahun</div>
+            </button>
+            <button type="button" data-age="Lansia (60+ Tahun)" class="age-btn py-2 px-2.5 rounded-2xl text-left border border-slate-200 bg-slate-50 text-slate-600 hover:border-sage-500 transition">
+              <div class="text-xs font-bold leading-tight">👴 Lansia</div>
+              <div class="text-[10px] opacity-80 mt-0.5">60+ tahun</div>
             </button>
           </div>
         </div>
@@ -466,7 +481,7 @@
           <div class="rounded-2xl bg-sky-50 border border-sky-200 p-3.5 flex items-start gap-2.5">
             <span class="text-lg shrink-0">💡</span>
             <div>
-              <h4 class="text-xs font-extrabold text-sky-900 uppercase tracking-wider">Saran Penyajian Orang Tua</h4>
+              <h4 class="text-xs font-extrabold text-sky-900 uppercase tracking-wider">Saran Penyajian & Konsumsi</h4>
               <p id="servingAdviceText" class="text-xs text-sky-900/90 mt-1 leading-relaxed"></p>
             </div>
           </div>
@@ -572,7 +587,7 @@
     // 2. APPLICATION STATE & INISIALISASI
     // =========================================================================
     const state = {
-      ageGroup: '4-6 Tahun',
+      ageGroup: 'Anak (5–11 Tahun)',
       allergies: [],
       imageBase64: null,
       imageMimeType: 'image/jpeg',
@@ -746,9 +761,9 @@
       ageButtons.forEach(btn => {
         btn.addEventListener('click', () => {
           ageButtons.forEach(b => {
-            b.className = 'age-btn py-2.5 px-2 rounded-2xl text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-600 hover:border-sage-500 transition';
+            b.className = 'age-btn py-2 px-2.5 rounded-2xl text-left border border-slate-200 bg-slate-50 text-slate-600 hover:border-sage-500 transition';
           });
-          btn.className = 'age-btn active py-2.5 px-2 rounded-2xl text-xs font-bold border-2 border-sage-500 bg-sage-50 text-sage-700 shadow-sm transition';
+          btn.className = 'age-btn active py-2 px-2.5 rounded-2xl text-left border-2 border-sage-500 bg-sage-50 text-sage-700 shadow-sm transition';
           state.ageGroup = btn.getAttribute('data-age');
         });
       });
@@ -916,34 +931,46 @@
 
     async function callGeminiVisionAPI(apiKey, base64Image, mimeType, ageGroup, allergies, customProductName = '') {
       const allergyNote = allergies.length > 0
-        ? `Anak alergi: ${allergies.join(', ')}.`
+        ? `Memiliki riwayat alergi: ${allergies.join(', ')}.`
         : 'Tidak ada riwayat alergi khusus.';
 
       const productHint = customProductName
         ? `Nama makanan/produk diinput pengguna: "${customProductName}".`
         : 'Deteksi nama makanan atau produk dari foto.';
 
+      const indonesianAgeRules = {
+        'Bayi (0–1 Tahun)': 'Bayi 0–1 tahun (MPASI): SANGAT KETAT. Hindari gula tambahan, garam/natrium tinggi, madu (risiko botulisme <1 tahun), susu sapi murni sebagai minuman utama, makanan keras/bulat berisiko tersedak, serta pemanis/pewarna/pengawet buatan.',
+        'Balita (1–5 Tahun)': 'Balita 1–5 tahun (termasuk baduta <2 tahun): Batasi ketat gula tambahan (<15g/hari, hindari gula berlebih pada baduta), garam/natrium rendah (<800–1000mg/hari), hindari BTP sintetis (pewarna, pemanis buatan, MSG berlebih) dan tekstur keras berisiko tersedak.',
+        'Anak (5–11 Tahun)': 'Anak usia sekolah 5–11 tahun: Perhatikan batas gula harian (<20–25g/hari) dan natrium (<1200–1500mg/hari), waspadai pewarna sintetis, pemanis buatan, kafein (teh/kopi/cokelat pekat), dan lemak trans.',
+        'Remaja (10–19 Tahun)': 'Remaja 10–19 tahun: Masa pertumbuhan pesat; perhatikan keseimbangan protein & kalsium, namun tetap batasi minuman tinggi gula, kafein berlebih, makanan ultra-proses tinggi natrium, dan lemak jenuh.',
+        'Dewasa (19–59 Tahun)': 'Dewasa 19–59 tahun: Acuan GGL Kemenkes RI (maksimal Gula 50g, Garam/Natrium 2000mg, Lemak 67g per hari). Evaluasi kepadatan kalori, gula tersembunyi, lemak jenuh/trans, dan bahan tambahan pangan.',
+        'Lansia (60+ Tahun)': 'Lansia 60 tahun ke atas: Perhatikan risiko hipertensi, diabetes, dan kolesterol. Batasi ketat natrium/garam tinggi, gula sederhana, lemak jenuh/gorengan, serta perhatikan kemudahan dikunyah dan dicerna.'
+      };
+
+      const ageSpecificContext = indonesianAgeRules[ageGroup] || '';
+
       const ageGuide = (window.CEKJAJAN_DB && window.CEKJAJAN_DB.ageThresholds && window.CEKJAJAN_DB.ageThresholds[ageGroup])
         ? `Batas camilan usia ${ageGroup}: gula max ${window.CEKJAJAN_DB.ageThresholds[ageGroup].maxSugarGram}g, natrium max ${window.CEKJAJAN_DB.ageThresholds[ageGroup].maxSodiumMg}mg.`
-        : '';
+        : ageSpecificContext;
 
-      const systemInstruction = `Kamu adalah ahli gizi anak Indonesia yang ramah dan teliti. Kamu mampu menganalisis DUA jenis foto:
+      const systemInstruction = `Kamu adalah ahli gizi Indonesia yang ramah, objektif, dan teliti. Kamu mampu menganalisis DUA jenis foto untuk berbagai kelompok usia di Indonesia (Bayi, Balita, Anak, Remaja, Dewasa, hingga Lansia):
 A. FOTO LABEL KEMASAN (terlihat teks Komposisi / Ingredients atau Informasi Nilai Gizi).
-B. FOTO MAKANAN / JAJANAN LANGSUNG TANPA KEMASAN (misalnya gorengan, cilok, bakso, sosis tusuk, kue basah, roti, donat, buah, nasi, ayam goreng, minuman boba/es manis, dll.).
+B. FOTO MAKANAN / JAJANAN LANGSUNG TANPA KEMASAN (misalnya gorengan, cilok, bakso, sosis tusuk, kue basah, roti, donat, buah, nasi, ayam goreng, minuman boba/es manis, MPASI, dll.).
 
 Aturan wajib:
 1. Deteksi terlebih dahulu apakah gambar berisi Label Kemasan atau Makanan Langsung (Visual).
-2. Jika FOTO LABEL KEMASAN: baca persis kata demi kata daftar komposisi dan angka Gula / Natrium (Garam) yang terlihat pada foto tanpa mengarang.
-3. Jika FOTO MAKANAN LANGSUNG (tanpa label): identifikasi jenis makanan/jajanan tersebut beserta bahan pembuat umum, cara pengolahan (digoreng minyak banyak/deep-fried, dibakar, dikukus, direbus, segar), perkiraan kandungan gula, garam/penyedap, lemak jenuh/minyak jelantah, serta pewarna/saus mencolok yang tampak secara visual.
-4. Tetap isi SEMUA field laporan dengan kualitas dan kedalaman yang sama persis baik untuk foto label maupun foto makanan langsung:
-   - "bahan_perlu_diwaspadai": cantumkan bahan/komponen berisiko dari label ATAU komponen berisiko dari makanan tersebut (misal: Minyak Goreng Jenuh / Deep-Fried, Saus Pedas / Pewarna Mencolok, Gula / Sirup Tinggi, Tepung Olahan & Penyedap, Risiko Tersedak Tusuk/Bentuk).
-   - "poin_positif": manfaat nutrisi alami yang ada (misal: sumber protein, karbohidrat energi, vitamin/serat buah/sayur).
+2. Sesuaikan standar penilaian keamanan, takaran gula/garam/lemak, serta tekstur makanan dengan kelompok usia target yang dipilih pengguna (${ageGroup}).
+3. Jika FOTO LABEL KEMASAN: baca persis kata demi kata daftar komposisi dan angka Gula / Natrium (Garam) yang terlihat pada foto tanpa mengarang.
+4. Jika FOTO MAKANAN LANGSUNG (tanpa label): identifikasi jenis makanan/jajanan tersebut beserta bahan pembuat umum, cara pengolahan (digoreng minyak banyak/deep-fried, dibakar, dikukus, direbus, segar), perkiraan kandungan gula, garam/penyedap, lemak jenuh/minyak jelantah, serta pewarna/saus mencolok yang tampak secara visual.
+5. Tetap isi SEMUA field laporan dengan kualitas dan kedalaman yang sama persis baik untuk foto label maupun foto makanan langsung:
+   - "bahan_perlu_diwaspadai": cantumkan bahan/komponen berisiko dari label ATAU komponen berisiko dari makanan tersebut sesuai usia target (misal: Madu untuk Bayi <1 tahun, Minyak Goreng Jenuh / Deep-Fried, Saus Pedas / Pewarna Mencolok, Gula / Natrium Tinggi, Kafein, Risiko Tersedak).
+   - "poin_positif": manfaat nutrisi alami yang ada (misal: sumber protein, zat besi, kalsium, karbohidrat energi, vitamin/serat buah/sayur).
    - "poin_negatif": kekurangan gizi (misal: tinggi lemak jenuh, rendah serat, tinggi gula/garam).
-   - "info_alergen": alergen dari label ATAU alergen umum yang biasanya terkandung dalam resep makanan tersebut (misal: Gluten/Terigu pada gorengan/cilok, Telur/Susu pada kue/roti, Kacang pada bumbu kacang, Ikan/Udang pada pempek/siomay).
-5. "skor_kesehatan" WAJIB bilangan bulat 1 sampai 10 (1 = sangat tidak sehat, 10 = sangat sehat). Jangan gunakan skala 100.
-6. Hanya isi status_keamanan = "FOTO_TIDAK_JELAS" apabila gambar benar-benar gelap, blur parah, atau sama sekali bukan makanan maupun label kemasan.`;
+   - "info_alergen": alergen dari label ATAU alergen umum yang biasanya terkandung dalam resep makanan tersebut (misal: Gluten/Terigu, Telur/Susu, Kacang, Ikan/Udang, Kedelai).
+6. "skor_kesehatan" WAJIB bilangan bulat 1 sampai 10 (1 = sangat tidak sehat/tidak sesuai usia, 10 = sangat sehat & sesuai usia). Jangan gunakan skala 100.
+7. Hanya isi status_keamanan = "FOTO_TIDAK_JELAS" apabila gambar benar-benar gelap, blur parah, atau sama sekali bukan makanan maupun label kemasan.`;
 
-      const userPrompt = `Analisis foto ini (baik berupa label kemasan maupun foto makanan/jajanan langsung) untuk anak usia ${ageGroup}. ${allergyNote} ${productHint} ${ageGuide}`;
+      const userPrompt = `Analisis foto ini (baik berupa label kemasan maupun foto makanan/jajanan langsung) untuk kategori usia ${ageGroup}. ${allergyNote} ${productHint} Panduan gizi usia target: ${ageGuide}`;
 
       const payload = {
         systemInstruction: {
@@ -1377,7 +1404,7 @@ Aturan wajib:
       if (!state.currentResult) return;
       const r = state.currentResult;
       const negatifText = r.poin_negatif?.length ? `\nPoin Negatif: ${r.poin_negatif.join('; ')}` : '';
-      const text = `🍎 *Hasil CekJajan Anak (${state.ageGroup})*\nProduk: ${r.nama_produk_terdeteksi}\nStatus: ${r.status_keamanan} (Skor ${normalizeHealthScore(r.skor_kesehatan)}/10)\nKesimpulan: ${r.ringkasan_singkat}${negatifText}\nSaran: ${r.saran_penyajian}`;
+      const text = `🍎 *Hasil Cek Jajan (${state.ageGroup})*\nProduk: ${r.nama_produk_terdeteksi}\nStatus: ${r.status_keamanan} (Skor ${normalizeHealthScore(r.skor_kesehatan)}/10)\nKesimpulan: ${r.ringkasan_singkat}${negatifText}\nSaran: ${r.saran_penyajian}`;
 
       const textarea = document.createElement('textarea');
       textarea.value = text;
