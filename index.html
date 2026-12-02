@@ -232,8 +232,7 @@
         <div class="flex items-center gap-2">
           <span class="w-7 h-7 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center text-sm">👤</span>
           <div>
-            <h2 class="text-sm font-bold text-slate-800">Profil Konsumen</h2>
-            <p class="text-[11px] text-slate-500">Batas gula, garam, tekstur & alergi disesuaikan otomatis</p>
+            <h2 class="text-sm font-bold text-slate-800">Profil</h2>
           </div>
         </div>
 
@@ -283,6 +282,22 @@
           </div>
         </div>
 
+        <!-- Kondisi Khusus Perempuan (Muncul saat Perempuan dipilih) -->
+        <div id="femaleConditionWrapper" class="hidden pt-0.5">
+          <label class="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Kondisi Khusus</label>
+          <div class="grid grid-cols-3 gap-2" id="femaleConditionContainer">
+            <button type="button" data-condition="Normal" class="condition-btn active py-2 px-2 rounded-2xl text-xs font-extrabold border-2 border-sage-500 bg-sage-50 text-sage-700 shadow-sm transition">
+              ✨ Normal
+            </button>
+            <button type="button" data-condition="Ibu Hamil" class="condition-btn py-2 px-2 rounded-2xl text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-600 hover:border-sage-500 transition">
+              🤰 Ibu Hamil
+            </button>
+            <button type="button" data-condition="Ibu Menyusui" class="condition-btn py-2 px-2 rounded-2xl text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-600 hover:border-sage-500 transition">
+              🤱 Menyusui
+            </button>
+          </div>
+        </div>
+
         <!-- Riwayat Alergi -->
         <div>
           <div class="flex items-center justify-between mb-1.5">
@@ -304,6 +319,9 @@
             </button>
             <button type="button" data-allergy="Kedelai" class="allergy-btn py-2 px-3 rounded-xl text-xs font-medium border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition">
               🫘 Kedelai
+            </button>
+            <button type="button" data-allergy="Makanan Laut" class="allergy-btn py-2 px-3 rounded-xl text-xs font-medium border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition">
+              🦐 Makanan Laut
             </button>
           </div>
         </div>
@@ -421,7 +439,7 @@
             <span>📋</span> Laporan Analisis Gizi AI
           </h2>
           <span id="resultProfileTag" class="text-[11px] font-semibold bg-sky-100 text-sky-800 px-2.5 py-0.5 rounded-full">
-            Usia 4–6 Tahun
+            Anak (5–11 Tahun)
           </span>
         </div>
 
@@ -447,11 +465,11 @@
             </div>
           </div>
 
-          <!-- Peringatan Alergi Jika Cocok dengan Profil Anak -->
+          <!-- Peringatan Alergi Jika Cocok dengan Profil -->
           <div id="allergyWarningBanner" class="hidden rounded-2xl bg-rose-600 text-white p-3.5 flex items-start gap-2.5 shadow-sm">
             <span class="text-lg shrink-0">🚨</span>
             <div>
-              <h4 class="text-xs font-extrabold uppercase tracking-wider">Peringatan Alergi Si Kecil!</h4>
+              <h4 class="text-xs font-extrabold uppercase tracking-wider">Peringatan Alergi!</h4>
               <p id="allergyWarningText" class="text-xs text-rose-50 mt-0.5 leading-relaxed"></p>
             </div>
           </div>
@@ -496,7 +514,7 @@
           <div class="rounded-2xl bg-sky-50 border border-sky-200 p-3.5 flex items-start gap-2.5">
             <span class="text-lg shrink-0">💡</span>
             <div>
-              <h4 class="text-xs font-extrabold text-sky-900 uppercase tracking-wider">Saran Penyajian & Konsumsi</h4>
+              <h4 class="text-xs font-extrabold text-sky-900 uppercase tracking-wider">Saran Penyajian</h4>
               <p id="servingAdviceText" class="text-xs text-sky-900/90 mt-1 leading-relaxed"></p>
             </div>
           </div>
@@ -693,6 +711,7 @@
     const state = {
       ageGroup: 'Anak (5–11 Tahun)',
       gender: 'Laki-laki',
+      femaleCondition: 'Normal',
       allergies: [],
       imageBase64: null,
       imageMimeType: 'image/jpeg',
@@ -719,8 +738,8 @@
     function setupNavigationTabs() {
       const tabScan = document.getElementById('tabScan');
       const tabHistory = document.getElementById('tabHistory');
-      tabScan.addEventListener('click', () => switchTab('scan'));
-      tabHistory.addEventListener('click', () => switchTab('history'));
+      if (tabScan) tabScan.addEventListener('click', () => switchTab('scan'));
+      if (tabHistory) tabHistory.addEventListener('click', () => switchTab('history'));
     }
 
     function switchTab(tabName) {
@@ -749,13 +768,22 @@
         btn.addEventListener('click', () => {
           ageButtons.forEach(b => {
             b.className = 'age-btn py-2 px-2.5 rounded-2xl text-left border border-slate-200 bg-slate-50 text-slate-600 hover:border-sage-500 transition';
+            const titleDiv = b.querySelector('div:first-child');
+            const subDiv = b.querySelector('div:last-child');
+            if (titleDiv) titleDiv.className = 'text-xs font-bold leading-tight';
+            if (subDiv) subDiv.className = 'text-[10px] opacity-80 mt-0.5';
           });
           btn.className = 'age-btn active py-2 px-2.5 rounded-2xl text-left border-2 border-sage-500 bg-sage-50 text-sage-700 shadow-sm transition';
+          const activeTitle = btn.querySelector('div:first-child');
+          const activeSub = btn.querySelector('div:last-child');
+          if (activeTitle) activeTitle.className = 'text-xs font-extrabold leading-tight';
+          if (activeSub) activeSub.className = 'text-[10px] opacity-90 mt-0.5';
           state.ageGroup = btn.getAttribute('data-age');
         });
       });
 
       const genderButtons = document.querySelectorAll('.gender-btn');
+      const femaleConditionWrapper = document.getElementById('femaleConditionWrapper');
       genderButtons.forEach(btn => {
         btn.addEventListener('click', () => {
           genderButtons.forEach(b => {
@@ -763,6 +791,25 @@
           });
           btn.className = 'gender-btn active py-2.5 px-3 rounded-2xl text-xs font-extrabold border-2 border-sage-500 bg-sage-50 text-sage-700 shadow-sm transition flex items-center justify-center gap-1.5';
           state.gender = btn.getAttribute('data-gender');
+
+          if (femaleConditionWrapper) {
+            if (state.gender === 'Perempuan') {
+              femaleConditionWrapper.classList.remove('hidden');
+            } else {
+              femaleConditionWrapper.classList.add('hidden');
+            }
+          }
+        });
+      });
+
+      const conditionButtons = document.querySelectorAll('.condition-btn');
+      conditionButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          conditionButtons.forEach(b => {
+            b.className = 'condition-btn py-2 px-2 rounded-2xl text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-600 hover:border-sage-500 transition';
+          });
+          btn.className = 'condition-btn active py-2 px-2 rounded-2xl text-xs font-extrabold border-2 border-sage-500 bg-sage-50 text-sage-700 shadow-sm transition';
+          state.femaleCondition = btn.getAttribute('data-condition');
         });
       });
 
@@ -885,12 +932,16 @@
 
         setLoadingState(true);
         try {
+          const effectiveGenderLabel = (state.gender === 'Perempuan' && state.femaleCondition !== 'Normal')
+            ? `Perempuan (${state.femaleCondition})`
+            : state.gender;
+
           const result = await callGeminiVisionAPI(
             apiKey,
             state.imageBase64,
             state.imageMimeType,
             state.ageGroup,
-            state.gender,
+            effectiveGenderLabel,
             state.allergies,
             customProductName
           );
@@ -958,13 +1009,20 @@
 
       const ageGuide = getAgeNutritionGuideline(ageGroup);
 
+      let conditionGuide = '';
+      if (gender.includes('Ibu Hamil')) {
+        conditionGuide = 'KHUSUS IBU HAMIL: Waspadai ketat kandungan kafein berlebih (batas aman <200mg/hari), alkohol/tape/fermentasi beralkohol, pemanis buatan tertentu (sakarin/siklamat), makanan/telur/daging mentah atau setengah matang, ikan tinggi merkuri, pengawet nitrit/nitrat, serta gula & natrium berlebih (risiko diabetes gestasional & preeklampsia). Soroti nutrisi penting seperti asam folat, zat besi, kalsium, dan protein.';
+      } else if (gender.includes('Ibu Menyusui')) {
+        conditionGuide = 'KHUSUS IBU MENYUSUI: Waspadai kandungan kafein tinggi (dapat masuk ke ASI dan membuat bayi gelisah/sulit tidur), alkohol, pemanis buatan & aditif sintetis berlebih, serta makanan terlalu pedas/asam jika memicu ketidaknyamanan pencernaan. Utamakan hidrasi, protein, kalsium, zat besi, dan lemak sehat pendukung kualitas ASI.';
+      }
+
       const systemInstruction = `Kamu adalah ahli gizi Indonesia yang ramah, objektif, dan teliti. Kamu mampu menganalisis DUA jenis foto:
 A. FOTO LABEL KEMASAN (terlihat teks Komposisi / Ingredients atau Informasi Nilai Gizi).
 B. FOTO MAKANAN / JAJANAN LANGSUNG TANPA KEMASAN (misalnya gorengan, cilok, bakso, sosis tusuk, kue basah, roti, donat, buah, nasi, ayam goreng, minuman boba/es manis, kopi susu, dll.).
 
 Aturan wajib:
 1. Deteksi terlebih dahulu apakah gambar berisi Label Kemasan atau Makanan Langsung (Visual).
-2. Sesuaikan standar penilaian keamanan, takaran gula/garam/lemak, serta tekstur makanan dengan kelompok usia (${ageGroup}) dan jenis kelamin (${gender}) berdasarkan Angka Kecukupan Gizi (AKG) Indonesia (misalnya kebutuhan zat besi & kalsium pada remaja/dewasa perempuan, serta perbedaan kebutuhan kalori harian laki-laki dan perempuan).
+2. Sesuaikan standar penilaian keamanan, takaran gula/garam/lemak, serta tekstur makanan dengan kelompok usia (${ageGroup}) dan profil (${gender}) berdasarkan Angka Kecukupan Gizi (AKG) Indonesia. ${conditionGuide}
 3. Jika FOTO LABEL KEMASAN: baca persis kata demi kata daftar komposisi dan angka Gula / Natrium (Garam) yang terlihat pada foto tanpa mengarang.
 4. Jika FOTO MAKANAN LANGSUNG (tanpa label): identifikasi jenis makanan/jajanan tersebut beserta bahan pembuat umum, cara pengolahan (digoreng minyak banyak/deep-fried, dibakar, dikukus, direbus, segar), perkiraan kandungan gula, garam/penyedap, lemak jenuh/minyak jelantah, serta pewarna/saus mencolok yang tampak secara visual.
 5. Tetap isi SEMUA field laporan dengan kualitas dan kedalaman yang sama persis baik untuk foto label maupun foto makanan langsung:
@@ -972,7 +1030,7 @@ Aturan wajib:
    - "poin_positif": manfaat nutrisi alami yang ada (misal: sumber protein, karbohidrat energi, vitamin/serat buah/sayur).
    - "poin_negatif": kekurangan gizi (misal: tinggi lemak jenuh, rendah serat, tinggi gula/garam).
    - "info_alergen": alergen dari label ATAU alergen umum yang biasanya terkandung dalam resep makanan tersebut (misal: Gluten/Terigu pada gorengan/cilok, Telur/Susu pada kue/roti, Kacang pada bumbu kacang, Ikan/Udang pada pempek/siomay).
-6. "skor_kesehatan" WAJIB bilangan bulat 1 sampai 10 (1 = sangat tidak sehat/tidak sesuai usia, 10 = sangat sehat & sesuai usia). Jangan gunakan skala 100.
+6. "skor_kesehatan" WAJIB bilangan bulat 1 sampai 10 (1 = sangat tidak sehat/tidak sesuai usia & kondisi, 10 = sangat sehat & sesuai). Jangan gunakan skala 100.
 7. Hanya isi status_keamanan = "FOTO_TIDAK_JELAS" apabila gambar benar-benar gelap, blur parah, atau sama sekali bukan makanan maupun label kemasan.`;
 
       const userPrompt = `Analisis foto ini (baik berupa label kemasan maupun foto makanan/jajanan langsung) untuk profil ${gender}, kategori usia ${ageGroup}. ${allergyNote} ${productHint} Panduan gizi usia target: ${ageGuide}`;
@@ -1016,7 +1074,7 @@ Aturan wajib:
               },
               skor_kesehatan: {
                 type: 'INTEGER',
-                description: 'Skor kelayakan gizi wajib skala 1 sampai 10'
+                description: 'Skor kelayakan gizi anak wajib skala 1 sampai 10'
               },
               ringkasan_singkat: { type: 'STRING' },
               poin_positif: {
@@ -1061,50 +1119,44 @@ Aturan wajib:
         }
       };
 
-      const candidateModels = ['gemini-3.5-flash-lite', 'gemini-3.6-flash'];
+      const candidateModels = ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-2.5-flash'];
       let lastError = null;
 
       for (const modelId of candidateModels) {
         const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        try {
+          const response = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
 
-        for (let attempt = 0; attempt < 2; attempt++) {
-          try {
-            const response = await fetch(endpoint, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(payload)
-            });
+          if (!response.ok) {
+            let errDetail = '';
+            try {
+              const errJson = await response.json();
+              errDetail = errJson?.error?.message || '';
+            } catch (e) {}
 
-            if (!response.ok) {
-              let errDetail = '';
-              try {
-                const errJson = await response.json();
-                errDetail = errJson?.error?.message || '';
-              } catch (e) {}
-              const err = new Error(`HTTP ${response.status}${errDetail ? ': ' + errDetail : ''}`);
-              if (response.status === 404 || response.status === 429) {
-                lastError = err;
-                break;
-              }
-              throw err;
+            if (response.status === 404 || response.status === 400) {
+              lastError = new Error(`HTTP ${response.status}${errDetail ? ': ' + errDetail : ''}`);
+              continue;
             }
-
-            const data = await response.json();
-            const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-            if (!rawText) {
-              throw new Error('Respons AI kosong.');
-            }
-            return JSON.parse(rawText);
-          } catch (err) {
-            lastError = err;
-            if (attempt === 0) {
-              await new Promise(res => setTimeout(res, 900));
-            }
+            throw new Error(`HTTP ${response.status}${errDetail ? ': ' + errDetail : ''}`);
           }
+
+          const data = await response.json();
+          const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!rawText) {
+            throw new Error('Respons AI kosong.');
+          }
+          return JSON.parse(rawText);
+        } catch (err) {
+          lastError = err;
         }
       }
 
-      throw lastError;
+      throw lastError || new Error('Semua model Gemini gagal merespons.');
     }
 
     // =========================================================================
@@ -1123,9 +1175,13 @@ Aturan wajib:
       const productNameText = document.getElementById('productNameText');
       const summaryText = document.getElementById('summaryText');
 
+      const displayGender = (state.gender === 'Perempuan' && state.femaleCondition !== 'Normal')
+        ? state.femaleCondition
+        : state.gender;
+
       resultProfileTag.textContent = data.mode_analisis === 'FOTO_MAKANAN'
-        ? `🍽️ Foto • ${state.gender} • ${state.ageGroup}`
-        : `🏷️ Label • ${state.gender} • ${state.ageGroup}`;
+        ? `🍽️ Foto • ${displayGender} • ${state.ageGroup}`
+        : `🏷️ Label • ${displayGender} • ${state.ageGroup}`;
       productNameText.textContent = data.nama_produk_terdeteksi || 'Makanan / Produk Anak';
       scoreValueText.textContent = data.skor_kesehatan;
       summaryText.textContent = data.ringkasan_singkat || '-';
@@ -1157,7 +1213,7 @@ Aturan wajib:
 
       if (matchedUserAllergies.length > 0) {
         allergyWarningBanner.classList.remove('hidden');
-        allergyWarningText.textContent = `Produk ini terdeteksi mengandung ${matchedUserAllergies.join(', ')} yang sesuai dengan riwayat alergi pada profil.`;
+        allergyWarningText.textContent = `Produk ini terdeteksi mengandung ${matchedUserAllergies.join(', ')} yang sesuai dengan riwayat alergi kamu.`;
       } else {
         allergyWarningBanner.classList.add('hidden');
       }
@@ -1255,7 +1311,7 @@ Aturan wajib:
 
         const steps = [
           { title: 'Membaca label komposisi...', desc: 'Mengekstrak daftar bahan dan tabel nilai gizi dari foto', pct: '30%' },
-          { title: 'Memeriksa gula, garam & BTP...', desc: 'Mencocokkan dengan batas aman ' + state.gender + ' (' + state.ageGroup + ')', pct: '65%' },
+          { title: 'Memeriksa gula, garam & BTP...', desc: 'Mencocokkan dengan batas aman ' + ((state.gender === 'Perempuan' && state.femaleCondition !== 'Normal') ? state.femaleCondition : state.gender) + ' (' + state.ageGroup + ')', pct: '65%' },
           { title: 'Menyusun rekomendasi ahli gizi...', desc: 'Menyiapkan ringkasan & saran konsumsi', pct: '90%' }
         ];
         let stepIdx = 0;
@@ -1308,7 +1364,7 @@ Aturan wajib:
           minute: '2-digit'
         }),
         ageGroup: state.ageGroup,
-        gender: state.gender,
+        gender: (state.gender === 'Perempuan' && state.femaleCondition !== 'Normal') ? `Perempuan (${state.femaleCondition})` : state.gender,
         data: resultData
       };
 
@@ -1326,7 +1382,8 @@ Aturan wajib:
     }
 
     function updateHistoryBadge() {
-      document.getElementById('historyCountBadge').textContent = state.history.length;
+      const badge = document.getElementById('historyCountBadge');
+      if (badge) badge.textContent = state.history.length;
     }
 
     function renderHistoryList() {
@@ -1360,23 +1417,22 @@ Aturan wajib:
           badgeLabel = '⛔ HINDARI';
         }
 
+        const profileInfo = item.gender ? `${item.gender} • ${item.ageGroup}` : item.ageGroup;
         const card = document.createElement('div');
         card.className = 'bg-white rounded-2xl p-3.5 border border-cream-200 shadow-sm hover:border-sage-400 transition cursor-pointer flex items-center justify-between gap-3';
         card.onclick = () => {
           state.ageGroup = item.ageGroup || state.ageGroup;
-          state.gender = item.gender || state.gender;
           switchTab('scan');
           renderAnalysisResult(d);
         };
 
-        const genderInfo = item.gender ? ` • ${escapeHtml(item.gender)}` : '';
         card.innerHTML = `
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2 mb-1">
               <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${badgeStyle}">${badgeLabel}</span>
-              <span class="text-[11px] text-slate-400 truncate">${escapeHtml(item.timestamp)} • ${escapeHtml(item.ageGroup)}${genderInfo}</span>
+              <span class="text-[11px] text-slate-400 truncate">${escapeHtml(item.timestamp)} • ${escapeHtml(profileInfo)}</span>
             </div>
-            <h4 class="text-sm font-bold text-slate-800 truncate">${escapeHtml(d.nama_produk_terdeteksi || 'Snack Anak')}</h4>
+            <h4 class="text-sm font-bold text-slate-800 truncate">${escapeHtml(d.nama_produk_terdeteksi || 'Makanan / Snack')}</h4>
             <p class="text-xs text-slate-500 truncate mt-0.5">${escapeHtml(d.ringkasan_singkat || '')}</p>
           </div>
           <div class="shrink-0 w-11 h-11 rounded-xl bg-slate-50 border border-slate-200 flex flex-col items-center justify-center">
@@ -1403,8 +1459,11 @@ Aturan wajib:
     function copyReportSummary() {
       if (!state.currentResult) return;
       const r = state.currentResult;
+      const profileLabel = (state.gender === 'Perempuan' && state.femaleCondition !== 'Normal')
+        ? `Perempuan - ${state.femaleCondition}, ${state.ageGroup}`
+        : `${state.gender}, ${state.ageGroup}`;
       const negatifText = r.poin_negatif?.length ? `\nPoin Negatif: ${r.poin_negatif.join('; ')}` : '';
-      const text = `🍎 *Hasil Cek Jajan (${state.gender}, ${state.ageGroup})*\nProduk: ${r.nama_produk_terdeteksi}\nStatus: ${r.status_keamanan} (Skor ${normalizeHealthScore(r.skor_kesehatan)}/10)\nKesimpulan: ${r.ringkasan_singkat}${negatifText}\nSaran: ${r.saran_penyajian}`;
+      const text = `🍎 *Hasil Cek Jajan (${profileLabel})*\nProduk: ${r.nama_produk_terdeteksi}\nStatus: ${r.status_keamanan} (Skor ${normalizeHealthScore(r.skor_kesehatan)}/10)\nKesimpulan: ${r.ringkasan_singkat}${negatifText}\nSaran: ${r.saran_penyajian}`;
 
       const textarea = document.createElement('textarea');
       textarea.value = text;
