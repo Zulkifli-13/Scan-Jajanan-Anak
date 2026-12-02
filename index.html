@@ -2,8 +2,17 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>CekJajan Anak v1.0.0 — Pemindai Komposisi Snack AI</title>
+  <!-- Konfigurasi PWA (Progressive Web App) agar bisa diinstall ke HP -->
+  <meta name="theme-color" content="#238249" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CekJajan" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link id="pwaManifestLink" rel="manifest" />
+  <link id="appleTouchIconLink" rel="apple-touch-icon" />
+  <link id="faviconLink" rel="icon" type="image/svg+xml" />
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Memuat file database lokal sebagai referensi tambahan (opsional jika file tidak ada) -->
   <script src="./database.js" onerror="console.info('database.js opsional tidak ditemukan, lanjut mode standar.')"></script>
@@ -56,32 +65,38 @@
   <div class="w-full max-w-md bg-cream-50 min-h-screen shadow-2xl flex flex-col relative overflow-x-hidden border-x border-slate-200/70">
 
     <!-- Top App Header -->
-    <header class="bg-gradient-to-br from-sage-600 via-sage-500 to-teal-600 text-white px-5 pt-5 pb-6 rounded-b-3xl shadow-md relative z-10">
+    <header class="bg-gradient-to-br from-sage-600 via-sage-500 to-teal-600 text-white px-4 pt-5 pb-5 rounded-b-3xl shadow-md relative z-10">
       <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-3">
-          <div class="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center shadow-inner border border-white/30">
-            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-10 h-10 shrink-0 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center shadow-inner border border-white/30">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
           </div>
-          <div>
-            <div class="flex items-center gap-2">
-              <h1 class="text-lg font-extrabold tracking-tight leading-none">CekJajan Anak</h1>
-              <span class="text-[10px] font-bold tracking-wider bg-amber-300 text-amber-950 px-2 py-0.5 rounded-full">v1.0.0</span>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h1 class="text-base font-extrabold tracking-tight leading-none truncate">CekJajan Anak</h1>
+              <span class="shrink-0 text-[9px] font-extrabold tracking-wider bg-amber-300 text-amber-950 px-1.5 py-0.5 rounded-full">v1.0</span>
             </div>
-            <p class="text-xs text-emerald-50 mt-1">Pindai komposisi kemasan sebelum si kecil ngemil</p>
+            <p class="text-[11px] text-emerald-50/90 mt-1 truncate">Pindai komposisi kemasan & jajanan</p>
           </div>
         </div>
 
-        <!-- Tombol Pengaturan API Key -->
-        <button id="btnOpenApiModal" type="button" onclick="toggleApiKeyModal(true)" class="shrink-0 px-2.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-[11px] font-bold flex items-center gap-1 transition" title="Atur Gemini API Key">
-          <span>🔑</span>
-          <span id="apiKeyStatusText">Set Key</span>
-        </button>
+        <!-- Tombol Pengaturan API Key & Install App -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btnInstallPwa" type="button" onclick="triggerInstallApp()" class="px-2.5 py-2 rounded-xl bg-white text-sage-700 hover:bg-emerald-50 border border-white text-[11px] font-extrabold flex items-center gap-1 shadow-sm transition active:scale-95" title="Pasang Aplikasi ke Layar Utama HP">
+            <span>📲</span>
+            <span class="hidden sm:inline">Install</span>
+          </button>
+          <button id="btnOpenApiModal" type="button" onclick="toggleApiKeyModal(true)" class="px-2.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-[11px] font-bold flex items-center gap-1 transition active:scale-95" title="Atur Gemini API Key">
+            <span>🔑</span>
+            <span id="apiKeyStatusText">Set Key</span>
+          </button>
+        </div>
       </div>
 
       <!-- Navigation Tabs -->
-      <div class="mt-4 grid grid-cols-2 gap-2 bg-black/15 p-1 rounded-2xl backdrop-blur-sm">
+      <div class="mt-4 grid grid-cols-2 gap-1.5 bg-black/15 p-1 rounded-2xl backdrop-blur-sm">
         <button id="tabScan" type="button" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-white text-sage-700 shadow-sm transition flex items-center justify-center gap-1.5">
           <span>📸</span>
           <span>Pindai Snack</span>
@@ -128,6 +143,57 @@
             Simpan API Key
           </button>
         </div>
+      </div>
+    </div>
+
+    <!-- Modal Panduan Install ke HP (Android & iOS) -->
+    <div id="installGuideModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl border border-slate-200 space-y-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-2xl bg-sage-100 text-sage-700 flex items-center justify-center text-lg">📲</span>
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-800">Install ke Layar Utama HP</h3>
+              <p class="text-[11px] text-slate-500">Buka aplikasi layar penuh seperti app asli</p>
+            </div>
+          </div>
+          <button type="button" onclick="toggleInstallGuideModal(false)" class="text-slate-400 hover:text-slate-700 font-bold text-sm px-2 py-1">✕</button>
+        </div>
+
+        <!-- Panduan Otomatis (Jika browser mendukung prompt langsung) -->
+        <div id="nativeInstallPromptBox" class="hidden p-3.5 rounded-2xl bg-sage-50 border border-sage-200 space-y-2.5">
+          <p class="text-xs text-slate-700 leading-relaxed">
+            Perangkat kamu mendukung instalasi langsung satu klik ke layar utama!
+          </p>
+          <button type="button" onclick="executeNativeInstall()" class="w-full py-2.5 px-4 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs font-bold shadow-sm transition">
+            Pasang Sekarang
+          </button>
+        </div>
+
+        <!-- Panduan Manual Android & iOS -->
+        <div class="space-y-2.5 text-xs text-slate-700">
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
+            <p class="font-extrabold text-slate-800 flex items-center gap-1.5"><span>🤖</span> Pengguna Android (Chrome):</p>
+            <ol class="list-decimal list-inside text-[11px] text-slate-600 space-y-0.5 leading-relaxed">
+              <li>Ketuk ikon titik tiga (<strong>⋮</strong>) di pojok kanan atas Chrome.</li>
+              <li>Pilih <strong>"Tambahkan ke Layar utama"</strong> atau <strong>"Install app"</strong>.</li>
+              <li>Ketuk <strong>Install / Tambahkan</strong> untuk konfirmasi.</li>
+            </ol>
+          </div>
+
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
+            <p class="font-extrabold text-slate-800 flex items-center gap-1.5"><span>🍎</span> Pengguna iPhone / iPad (Safari):</p>
+            <ol class="list-decimal list-inside text-[11px] text-slate-600 space-y-0.5 leading-relaxed">
+              <li>Ketuk tombol <strong>Bagikan / Share</strong> (ikon kotak dengan panah ke atas) di bagian bawah Safari.</li>
+              <li>Gulir ke bawah dan pilih <strong>"Tambahkan ke Layar Utama"</strong> (Add to Home Screen).</li>
+              <li>Ketuk <strong>Tambah (Add)</strong> di pojok kanan atas.</li>
+            </ol>
+          </div>
+        </div>
+
+        <button type="button" onclick="toggleInstallGuideModal(false)" class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+          Mengerti
+        </button>
       </div>
     </div>
 
@@ -504,6 +570,7 @@
     };
 
     document.addEventListener('DOMContentLoaded', () => {
+      setupPWASupport();
       updateApiKeyBadge();
       loadHistoryFromStorage();
       setupNavigationTabs();
@@ -516,6 +583,126 @@
         toggleApiKeyModal(true);
       }
     });
+
+    // =========================================================================
+    // 2B. PWA (PROGRESSIVE WEB APP) SETUP — INSTALL KE HP
+    // =========================================================================
+    let deferredInstallPrompt = null;
+
+    function setupPWASupport() {
+      // 1. Buat ikon aplikasi berbasis SVG & Canvas (untuk Android & iOS Home Screen)
+      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+        <defs>
+          <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#2E9E5B"/>
+            <stop offset="100%" stop-color="#0D9488"/>
+          </linearGradient>
+        </defs>
+        <rect width="512" height="512" rx="115" fill="url(#bg)"/>
+        <circle cx="256" cy="256" r="150" fill="none" stroke="#ffffff" stroke-width="34"/>
+        <path d="M188 262 L236 310 L332 206" fill="none" stroke="#FCD34D" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>`;
+
+      const svgDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+      document.getElementById('faviconLink').href = svgDataUrl;
+
+      // Render PNG 512x512 via Canvas agar kompatibel penuh dengan manifest & iOS Apple Touch Icon
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+      const img = new Image();
+      img.onload = () => {
+        ctx.drawImage(img, 0, 0, 512, 512);
+        const pngIconUrl = canvas.toDataURL('image/png');
+        document.getElementById('appleTouchIconLink').href = pngIconUrl;
+
+        // 2. Buat Web App Manifest dinamis
+        const manifest = {
+          name: 'CekJajan Anak — Pemindai Gizi AI',
+          short_name: 'CekJajan',
+          description: 'Pindai komposisi kemasan & makanan jajanan anak dengan AI sebelum si kecil ngemil.',
+          start_url: window.location.href,
+          display: 'standalone',
+          orientation: 'portrait',
+          background_color: '#FDFBF7',
+          theme_color: '#238249',
+          icons: [
+            {
+              src: pngIconUrl,
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'any maskable'
+            }
+          ]
+        };
+
+        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const manifestUrl = URL.createObjectURL(manifestBlob);
+        document.getElementById('pwaManifestLink').href = manifestUrl;
+      };
+      img.src = svgDataUrl;
+
+      // 3. Daftarkan Service Worker ringan via Blob (jika diakses lewat HTTPS/localhost)
+      if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+        const swCode = `
+          self.addEventListener('install', (e) => self.skipWaiting());
+          self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+          self.addEventListener('fetch', (e) => {
+            e.respondWith(fetch(e.request).catch(() => new Response('Offline')));
+          });
+        `;
+        const swBlob = new Blob([swCode], { type: 'application/javascript' });
+        const swUrl = URL.createObjectURL(swBlob);
+        navigator.serviceWorker.register(swUrl).catch(() => {});
+      }
+
+      // 4. Tangkap event install bawaan Android Chrome
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        const nativeBox = document.getElementById('nativeInstallPromptBox');
+        if (nativeBox) nativeBox.classList.remove('hidden');
+      });
+
+      // Sembunyikan tombol Install jika aplikasi sudah berjalan dalam mode terinstal (Standalone)
+      if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
+        const btnInstall = document.getElementById('btnInstallPwa');
+        if (btnInstall) btnInstall.classList.add('hidden');
+      }
+    }
+
+    function triggerInstallApp() {
+      if (deferredInstallPrompt) {
+        executeNativeInstall();
+      } else {
+        toggleInstallGuideModal(true);
+      }
+    }
+
+    async function executeNativeInstall() {
+      if (!deferredInstallPrompt) {
+        toggleInstallGuideModal(true);
+        return;
+      }
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      if (outcome === 'accepted') {
+        showToast('Aplikasi CekJajan sedang dipasang ke HP!', 'success');
+        document.getElementById('btnInstallPwa').classList.add('hidden');
+      }
+      deferredInstallPrompt = null;
+      toggleInstallGuideModal(false);
+    }
+
+    function toggleInstallGuideModal(show) {
+      const modal = document.getElementById('installGuideModal');
+      if (show) {
+        modal.classList.remove('hidden');
+      } else {
+        modal.classList.add('hidden');
+      }
+    }
 
     // =========================================================================
     // 3. NAVIGATION & PROFILE SELECTORS
