@@ -268,6 +268,21 @@
           </div>
         </div>
 
+        <!-- Jenis Kelamin -->
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Jenis Kelamin</label>
+          <div class="grid grid-cols-2 gap-2" id="genderSelectorContainer">
+            <button type="button" data-gender="Laki-laki" class="gender-btn active py-2.5 px-3 rounded-2xl text-xs font-extrabold border-2 border-sage-500 bg-sage-50 text-sage-700 shadow-sm transition flex items-center justify-center gap-1.5">
+              <span>👦</span>
+              <span>Laki-laki</span>
+            </button>
+            <button type="button" data-gender="Perempuan" class="gender-btn py-2.5 px-3 rounded-2xl text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-600 hover:border-sage-500 transition flex items-center justify-center gap-1.5">
+              <span>👧</span>
+              <span>Perempuan</span>
+            </button>
+          </div>
+        </div>
+
         <!-- Riwayat Alergi -->
         <div>
           <div class="flex items-center justify-between mb-1.5">
@@ -584,10 +599,100 @@
     }
 
     // =========================================================================
-    // 2. APPLICATION STATE & INISIALISASI
+    // 2. PWA INSTALL & ICON GENERATOR
+    // =========================================================================
+    let deferredInstallPrompt = null;
+
+    if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js', { scope: './' })
+          .then((reg) => console.log('Service Worker aktif:', reg.scope))
+          .catch((err) => console.warn('Gagal mendaftarkan Service Worker:', err));
+      });
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const nativeBox = document.getElementById('nativeInstallPromptBox');
+      if (nativeBox) nativeBox.classList.remove('hidden');
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      const btnInstall = document.getElementById('btnInstallPwa');
+      if (btnInstall) btnInstall.classList.add('hidden');
+      toggleInstallGuideModal(false);
+      showToast('Aplikasi Cek Jajan berhasil dipasang di layar utama!', 'success');
+    });
+
+    function toggleInstallGuideModal(show) {
+      const modal = document.getElementById('installGuideModal');
+      if (!modal) return;
+      if (show) {
+        modal.classList.remove('hidden');
+      } else {
+        modal.classList.add('hidden');
+      }
+    }
+
+    async function triggerInstallApp() {
+      if (deferredInstallPrompt) {
+        await executeNativeInstall();
+      } else {
+        toggleInstallGuideModal(true);
+      }
+    }
+
+    async function executeNativeInstall() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      if (outcome === 'accepted') {
+        deferredInstallPrompt = null;
+        toggleInstallGuideModal(false);
+      }
+    }
+
+    function downloadGeneratedIcon(size) {
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+
+      const grad = ctx.createLinearGradient(0, 0, size, size);
+      grad.addColorStop(0, '#238249');
+      grad.addColorStop(1, '#0D9488');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, size, size);
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.95)';
+      ctx.lineWidth = Math.round(size * 0.065);
+      ctx.beginPath();
+      ctx.arc(size / 2, size / 2, size * 0.31, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(size * 0.36, size * 0.51);
+      ctx.lineTo(size * 0.46, size * 0.61);
+      ctx.lineTo(size * 0.65, size * 0.41);
+      ctx.stroke();
+
+      const link = document.createElement('a');
+      link.download = `icon-${size}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast(`File icon-${size}.png berhasil diunduh!`, 'success');
+    }
+
+    // =========================================================================
+    // 3. APPLICATION STATE & INISIALISASI
     // =========================================================================
     const state = {
       ageGroup: 'Anak (5–11 Tahun)',
+      gender: 'Laki-laki',
       allergies: [],
       imageBase64: null,
       imageMimeType: 'image/jpeg',
@@ -596,7 +701,6 @@
     };
 
     document.addEventListener('DOMContentLoaded', () => {
-      setupPWASupport();
       updateApiKeyBadge();
       loadHistoryFromStorage();
       setupNavigationTabs();
@@ -610,124 +714,7 @@
     });
 
     // =========================================================================
-    // 2B. PWA (PROGRESSIVE WEB APP) SETUP
-    // =========================================================================
-    let deferredInstallPrompt = null;
-
-    function setupPWASupport() {
-      const btnInstall = document.getElementById('btnInstallPwa');
-      const nativeBox = document.getElementById('nativeInstallPromptBox');
-
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('./sw.js', { scope: './' })
-            .then((reg) => console.log('Service Worker aktif:', reg.scope))
-            .catch((err) => console.warn('Gagal mendaftarkan Service Worker:', err));
-        });
-      }
-
-      window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        deferredInstallPrompt = e;
-
-        if (btnInstall) {
-          btnInstall.classList.remove('hidden');
-        }
-        if (nativeBox) {
-          nativeBox.classList.remove('hidden');
-        }
-      });
-
-      window.addEventListener('appinstalled', () => {
-        deferredInstallPrompt = null;
-        if (btnInstall) btnInstall.classList.add('hidden');
-        if (nativeBox) nativeBox.classList.add('hidden');
-        showToast('Aplikasi CekJajan berhasil dipasang di HP!', 'success');
-      });
-
-      if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
-        if (btnInstall) btnInstall.classList.add('hidden');
-      }
-    }
-
-    function triggerInstallApp() {
-      if (deferredInstallPrompt) {
-        executeNativeInstall();
-      } else {
-        toggleInstallGuideModal(true);
-      }
-    }
-
-    async function executeNativeInstall() {
-      if (!deferredInstallPrompt) {
-        toggleInstallGuideModal(true);
-        return;
-      }
-      deferredInstallPrompt.prompt();
-      const { outcome } = await deferredInstallPrompt.userChoice;
-      if (outcome === 'accepted') {
-        document.getElementById('btnInstallPwa').classList.add('hidden');
-      }
-      deferredInstallPrompt = null;
-      toggleInstallGuideModal(false);
-    }
-
-    function toggleInstallGuideModal(show) {
-      const modal = document.getElementById('installGuideModal');
-      if (show) {
-        modal.classList.remove('hidden');
-      } else {
-        modal.classList.add('hidden');
-      }
-    }
-
-    function downloadGeneratedIcon(size) {
-      const canvas = document.createElement('canvas');
-      canvas.width = size;
-      canvas.height = size;
-      const ctx = canvas.getContext('2d');
-
-      // Background hijau sage melengkung (rounded square)
-      const radius = size * 0.22;
-      ctx.fillStyle = '#238249';
-      ctx.beginPath();
-      ctx.moveTo(radius, 0);
-      ctx.lineTo(size - radius, 0);
-      ctx.quadraticCurveTo(size, 0, size, radius);
-      ctx.lineTo(size, size - radius);
-      ctx.quadraticCurveTo(size, size, size - radius, size);
-      ctx.lineTo(radius, size);
-      ctx.quadraticCurveTo(0, size, 0, size - radius);
-      ctx.lineTo(0, radius);
-      ctx.quadraticCurveTo(0, 0, radius, 0);
-      ctx.closePath();
-      ctx.fill();
-
-      // Lingkaran & tanda centang putih di tengah
-      ctx.strokeStyle = '#FFFFFF';
-      ctx.lineWidth = size * 0.07;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-
-      ctx.beginPath();
-      ctx.arc(size / 2, size / 2, size * 0.29, 0, Math.PI * 2);
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.moveTo(size * 0.38, size * 0.50);
-      ctx.lineTo(size * 0.46, size * 0.58);
-      ctx.lineTo(size * 0.63, size * 0.41);
-      ctx.stroke();
-
-      const link = document.createElement('a');
-      link.download = `icon-${size}.png`;
-      link.href = canvas.toDataURL('image/png');
-      link.click();
-      showToast(`Berhasil mengunduh icon-${size}.png!`, 'success');
-    }
-
-    // =========================================================================
-    // 3. NAVIGATION & PROFILE SELECTORS
+    // 4. NAVIGATION & PROFILE SELECTORS
     // =========================================================================
     function setupNavigationTabs() {
       const tabScan = document.getElementById('tabScan');
@@ -768,6 +755,17 @@
         });
       });
 
+      const genderButtons = document.querySelectorAll('.gender-btn');
+      genderButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          genderButtons.forEach(b => {
+            b.className = 'gender-btn py-2.5 px-3 rounded-2xl text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-600 hover:border-sage-500 transition flex items-center justify-center gap-1.5';
+          });
+          btn.className = 'gender-btn active py-2.5 px-3 rounded-2xl text-xs font-extrabold border-2 border-sage-500 bg-sage-50 text-sage-700 shadow-sm transition flex items-center justify-center gap-1.5';
+          state.gender = btn.getAttribute('data-gender');
+        });
+      });
+
       const allergyButtons = document.querySelectorAll('.allergy-btn');
       const allergyActiveLabel = document.getElementById('allergyActiveLabel');
 
@@ -793,7 +791,7 @@
     }
 
     // =========================================================================
-    // 4. IMAGE UPLOAD & CLIENT-SIDE COMPRESSION
+    // 5. IMAGE UPLOAD & CLIENT-SIDE COMPRESSION
     // =========================================================================
     function setupImageUploader() {
       const cameraInput = document.getElementById('cameraInput');
@@ -866,7 +864,7 @@
     }
 
     // =========================================================================
-    // 5. ANALYZE FLOW & GEMINI MULTIMODAL API CALL
+    // 6. ANALYZE FLOW & GEMINI MULTIMODAL API CALL
     // =========================================================================
     function setupAnalyzeButton() {
       const btnAnalyze = document.getElementById('btnAnalyze');
@@ -892,12 +890,13 @@
             state.imageBase64,
             state.imageMimeType,
             state.ageGroup,
+            state.gender,
             state.allergies,
             customProductName
           );
 
           if (!result.nama_produk_terdeteksi || result.nama_produk_terdeteksi === 'Tidak terdeteksi') {
-            result.nama_produk_terdeteksi = customProductName || 'Produk Kemasan Anak';
+            result.nama_produk_terdeteksi = customProductName || 'Produk Makanan / Kemasan';
           }
 
           result.skor_kesehatan = normalizeHealthScore(result.skor_kesehatan);
@@ -929,7 +928,26 @@
       return Math.min(10, Math.max(1, Math.round(num)));
     }
 
-    async function callGeminiVisionAPI(apiKey, base64Image, mimeType, ageGroup, allergies, customProductName = '') {
+    function getAgeNutritionGuideline(ageGroup) {
+      if (ageGroup.startsWith('Bayi')) {
+        return 'Bayi (0–1 tahun): DILARANG gula tambahan, madu (risiko botulisme), garam/natrium tinggi, pemanis buatan, pengawet sintetis, serta tekstur keras/bulat berisiko tersedak.';
+      }
+      if (ageGroup.startsWith('Balita')) {
+        return 'Balita (1–5 tahun, termasuk baduta): Batasi gula maksimal 15–20g/hari (camilan <5g) dan natrium <800mg/hari. Hindari pewarna/pemanis buatan dan MSG berlebih.';
+      }
+      if (ageGroup.startsWith('Anak')) {
+        return 'Anak usia sekolah (5–11 tahun): Batasi gula harian maksimal 25g (camilan <8g) dan natrium <1.200mg/hari. Waspadai pewarna sintetis, pemanis buatan, dan lemak trans.';
+      }
+      if (ageGroup.startsWith('Remaja')) {
+        return 'Remaja (10–19 tahun): Masa pertumbuhan cepat, butuh protein, kalsium & zat besi, namun batasi minuman/snack tinggi gula (>25–30g/hari), natrium tinggi (<1.500mg/hari), dan kafein berlebih.';
+      }
+      if (ageGroup.startsWith('Dewasa')) {
+        return 'Dewasa (19–59 tahun): Acuan GGL Kemenkes RI (maksimal Gula 50g/4 sdm, Garam 2.000mg natrium/1 sdt, Lemak 67g/5 sdm per hari). Perhatikan kalori & lemak jenuh.';
+      }
+      return 'Lansia (60+ tahun): Sangat ketat terhadap natrium/garam (risiko hipertensi), gula sederhana (risiko diabetes), lemak jenuh/gorengan (kolesterol), serta tekstur yang mudah dikunyah dan dicerna.';
+    }
+
+    async function callGeminiVisionAPI(apiKey, base64Image, mimeType, ageGroup, gender, allergies, customProductName = '') {
       const allergyNote = allergies.length > 0
         ? `Memiliki riwayat alergi: ${allergies.join(', ')}.`
         : 'Tidak ada riwayat alergi khusus.';
@@ -938,39 +956,26 @@
         ? `Nama makanan/produk diinput pengguna: "${customProductName}".`
         : 'Deteksi nama makanan atau produk dari foto.';
 
-      const indonesianAgeRules = {
-        'Bayi (0–1 Tahun)': 'Bayi 0–1 tahun (MPASI): SANGAT KETAT. Hindari gula tambahan, garam/natrium tinggi, madu (risiko botulisme <1 tahun), susu sapi murni sebagai minuman utama, makanan keras/bulat berisiko tersedak, serta pemanis/pewarna/pengawet buatan.',
-        'Balita (1–5 Tahun)': 'Balita 1–5 tahun (termasuk baduta <2 tahun): Batasi ketat gula tambahan (<15g/hari, hindari gula berlebih pada baduta), garam/natrium rendah (<800–1000mg/hari), hindari BTP sintetis (pewarna, pemanis buatan, MSG berlebih) dan tekstur keras berisiko tersedak.',
-        'Anak (5–11 Tahun)': 'Anak usia sekolah 5–11 tahun: Perhatikan batas gula harian (<20–25g/hari) dan natrium (<1200–1500mg/hari), waspadai pewarna sintetis, pemanis buatan, kafein (teh/kopi/cokelat pekat), dan lemak trans.',
-        'Remaja (10–19 Tahun)': 'Remaja 10–19 tahun: Masa pertumbuhan pesat; perhatikan keseimbangan protein & kalsium, namun tetap batasi minuman tinggi gula, kafein berlebih, makanan ultra-proses tinggi natrium, dan lemak jenuh.',
-        'Dewasa (19–59 Tahun)': 'Dewasa 19–59 tahun: Acuan GGL Kemenkes RI (maksimal Gula 50g, Garam/Natrium 2000mg, Lemak 67g per hari). Evaluasi kepadatan kalori, gula tersembunyi, lemak jenuh/trans, dan bahan tambahan pangan.',
-        'Lansia (60+ Tahun)': 'Lansia 60 tahun ke atas: Perhatikan risiko hipertensi, diabetes, dan kolesterol. Batasi ketat natrium/garam tinggi, gula sederhana, lemak jenuh/gorengan, serta perhatikan kemudahan dikunyah dan dicerna.'
-      };
+      const ageGuide = getAgeNutritionGuideline(ageGroup);
 
-      const ageSpecificContext = indonesianAgeRules[ageGroup] || '';
-
-      const ageGuide = (window.CEKJAJAN_DB && window.CEKJAJAN_DB.ageThresholds && window.CEKJAJAN_DB.ageThresholds[ageGroup])
-        ? `Batas camilan usia ${ageGroup}: gula max ${window.CEKJAJAN_DB.ageThresholds[ageGroup].maxSugarGram}g, natrium max ${window.CEKJAJAN_DB.ageThresholds[ageGroup].maxSodiumMg}mg.`
-        : ageSpecificContext;
-
-      const systemInstruction = `Kamu adalah ahli gizi Indonesia yang ramah, objektif, dan teliti. Kamu mampu menganalisis DUA jenis foto untuk berbagai kelompok usia di Indonesia (Bayi, Balita, Anak, Remaja, Dewasa, hingga Lansia):
+      const systemInstruction = `Kamu adalah ahli gizi Indonesia yang ramah, objektif, dan teliti. Kamu mampu menganalisis DUA jenis foto:
 A. FOTO LABEL KEMASAN (terlihat teks Komposisi / Ingredients atau Informasi Nilai Gizi).
-B. FOTO MAKANAN / JAJANAN LANGSUNG TANPA KEMASAN (misalnya gorengan, cilok, bakso, sosis tusuk, kue basah, roti, donat, buah, nasi, ayam goreng, minuman boba/es manis, MPASI, dll.).
+B. FOTO MAKANAN / JAJANAN LANGSUNG TANPA KEMASAN (misalnya gorengan, cilok, bakso, sosis tusuk, kue basah, roti, donat, buah, nasi, ayam goreng, minuman boba/es manis, kopi susu, dll.).
 
 Aturan wajib:
 1. Deteksi terlebih dahulu apakah gambar berisi Label Kemasan atau Makanan Langsung (Visual).
-2. Sesuaikan standar penilaian keamanan, takaran gula/garam/lemak, serta tekstur makanan dengan kelompok usia target yang dipilih pengguna (${ageGroup}).
+2. Sesuaikan standar penilaian keamanan, takaran gula/garam/lemak, serta tekstur makanan dengan kelompok usia (${ageGroup}) dan jenis kelamin (${gender}) berdasarkan Angka Kecukupan Gizi (AKG) Indonesia (misalnya kebutuhan zat besi & kalsium pada remaja/dewasa perempuan, serta perbedaan kebutuhan kalori harian laki-laki dan perempuan).
 3. Jika FOTO LABEL KEMASAN: baca persis kata demi kata daftar komposisi dan angka Gula / Natrium (Garam) yang terlihat pada foto tanpa mengarang.
 4. Jika FOTO MAKANAN LANGSUNG (tanpa label): identifikasi jenis makanan/jajanan tersebut beserta bahan pembuat umum, cara pengolahan (digoreng minyak banyak/deep-fried, dibakar, dikukus, direbus, segar), perkiraan kandungan gula, garam/penyedap, lemak jenuh/minyak jelantah, serta pewarna/saus mencolok yang tampak secara visual.
 5. Tetap isi SEMUA field laporan dengan kualitas dan kedalaman yang sama persis baik untuk foto label maupun foto makanan langsung:
-   - "bahan_perlu_diwaspadai": cantumkan bahan/komponen berisiko dari label ATAU komponen berisiko dari makanan tersebut sesuai usia target (misal: Madu untuk Bayi <1 tahun, Minyak Goreng Jenuh / Deep-Fried, Saus Pedas / Pewarna Mencolok, Gula / Natrium Tinggi, Kafein, Risiko Tersedak).
-   - "poin_positif": manfaat nutrisi alami yang ada (misal: sumber protein, zat besi, kalsium, karbohidrat energi, vitamin/serat buah/sayur).
+   - "bahan_perlu_diwaspadai": cantumkan bahan/komponen berisiko dari label ATAU komponen berisiko dari makanan tersebut (misal: Minyak Goreng Jenuh / Deep-Fried, Saus Pedas / Pewarna Mencolok, Gula / Sirup Tinggi, Tepung Olahan & Penyedap, Risiko Tersedak Tusuk/Bentuk, Kafein).
+   - "poin_positif": manfaat nutrisi alami yang ada (misal: sumber protein, karbohidrat energi, vitamin/serat buah/sayur).
    - "poin_negatif": kekurangan gizi (misal: tinggi lemak jenuh, rendah serat, tinggi gula/garam).
-   - "info_alergen": alergen dari label ATAU alergen umum yang biasanya terkandung dalam resep makanan tersebut (misal: Gluten/Terigu, Telur/Susu, Kacang, Ikan/Udang, Kedelai).
+   - "info_alergen": alergen dari label ATAU alergen umum yang biasanya terkandung dalam resep makanan tersebut (misal: Gluten/Terigu pada gorengan/cilok, Telur/Susu pada kue/roti, Kacang pada bumbu kacang, Ikan/Udang pada pempek/siomay).
 6. "skor_kesehatan" WAJIB bilangan bulat 1 sampai 10 (1 = sangat tidak sehat/tidak sesuai usia, 10 = sangat sehat & sesuai usia). Jangan gunakan skala 100.
 7. Hanya isi status_keamanan = "FOTO_TIDAK_JELAS" apabila gambar benar-benar gelap, blur parah, atau sama sekali bukan makanan maupun label kemasan.`;
 
-      const userPrompt = `Analisis foto ini (baik berupa label kemasan maupun foto makanan/jajanan langsung) untuk kategori usia ${ageGroup}. ${allergyNote} ${productHint} Panduan gizi usia target: ${ageGuide}`;
+      const userPrompt = `Analisis foto ini (baik berupa label kemasan maupun foto makanan/jajanan langsung) untuk profil ${gender}, kategori usia ${ageGroup}. ${allergyNote} ${productHint} Panduan gizi usia target: ${ageGuide}`;
 
       const payload = {
         systemInstruction: {
@@ -1011,7 +1016,7 @@ Aturan wajib:
               },
               skor_kesehatan: {
                 type: 'INTEGER',
-                description: 'Skor kelayakan gizi anak wajib skala 1 sampai 10'
+                description: 'Skor kelayakan gizi wajib skala 1 sampai 10'
               },
               ringkasan_singkat: { type: 'STRING' },
               poin_positif: {
@@ -1056,14 +1061,13 @@ Aturan wajib:
         }
       };
 
-      const modelsToTry = ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash'];
+      const candidateModels = ['gemini-3.5-flash-lite', 'gemini-3.6-flash'];
       let lastError = null;
 
-      for (const modelId of modelsToTry) {
+      for (const modelId of candidateModels) {
         const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${encodeURIComponent(apiKey)}`;
-        const delays = [800, 1600];
 
-        for (let attempt = 0; attempt <= delays.length; attempt++) {
+        for (let attempt = 0; attempt < 2; attempt++) {
           try {
             const response = await fetch(endpoint, {
               method: 'POST',
@@ -1077,12 +1081,12 @@ Aturan wajib:
                 const errJson = await response.json();
                 errDetail = errJson?.error?.message || '';
               } catch (e) {}
-
-              if (response.status === 404) {
-                lastError = new Error(`HTTP 404${errDetail ? ': ' + errDetail : ''}`);
+              const err = new Error(`HTTP ${response.status}${errDetail ? ': ' + errDetail : ''}`);
+              if (response.status === 404 || response.status === 429) {
+                lastError = err;
                 break;
               }
-              throw new Error(`HTTP ${response.status}${errDetail ? ': ' + errDetail : ''}`);
+              throw err;
             }
 
             const data = await response.json();
@@ -1093,8 +1097,8 @@ Aturan wajib:
             return JSON.parse(rawText);
           } catch (err) {
             lastError = err;
-            if (attempt < delays.length) {
-              await new Promise(res => setTimeout(res, delays[attempt]));
+            if (attempt === 0) {
+              await new Promise(res => setTimeout(res, 900));
             }
           }
         }
@@ -1104,7 +1108,7 @@ Aturan wajib:
     }
 
     // =========================================================================
-    // 6. RENDERING NUTRITION REPORT CARD
+    // 7. RENDERING NUTRITION REPORT CARD
     // =========================================================================
     function renderAnalysisResult(data) {
       data.skor_kesehatan = normalizeHealthScore(data.skor_kesehatan);
@@ -1120,8 +1124,8 @@ Aturan wajib:
       const summaryText = document.getElementById('summaryText');
 
       resultProfileTag.textContent = data.mode_analisis === 'FOTO_MAKANAN'
-        ? `🍽️ Foto Makanan • ${state.ageGroup}`
-        : `🏷️ Label Kemasan • ${state.ageGroup}`;
+        ? `🍽️ Foto • ${state.gender} • ${state.ageGroup}`
+        : `🏷️ Label • ${state.gender} • ${state.ageGroup}`;
       productNameText.textContent = data.nama_produk_terdeteksi || 'Makanan / Produk Anak';
       scoreValueText.textContent = data.skor_kesehatan;
       summaryText.textContent = data.ringkasan_singkat || '-';
@@ -1144,7 +1148,6 @@ Aturan wajib:
         scoreBox.className = 'shrink-0 w-16 h-16 rounded-2xl flex flex-col items-center justify-center border border-amber-200 bg-amber-50 text-amber-700';
       }
 
-      // Cek kecocokan alergi dengan profil anak
       const allergyWarningBanner = document.getElementById('allergyWarningBanner');
       const allergyWarningText = document.getElementById('allergyWarningText');
       const detectedAllergens = Array.isArray(data.info_alergen) ? data.info_alergen : [];
@@ -1154,12 +1157,11 @@ Aturan wajib:
 
       if (matchedUserAllergies.length > 0) {
         allergyWarningBanner.classList.remove('hidden');
-        allergyWarningText.textContent = `Produk ini terdeteksi mengandung ${matchedUserAllergies.join(', ')} yang sesuai dengan riwayat alergi si kecil.`;
+        allergyWarningText.textContent = `Produk ini terdeteksi mengandung ${matchedUserAllergies.join(', ')} yang sesuai dengan riwayat alergi pada profil.`;
       } else {
         allergyWarningBanner.classList.add('hidden');
       }
 
-      // Bahan Perlu Diwaspadai
       const watchList = document.getElementById('watchIngredientsList');
       const watchItems = Array.isArray(data.bahan_perlu_diwaspadai) ? data.bahan_perlu_diwaspadai : [];
       watchList.innerHTML = '';
@@ -1182,7 +1184,6 @@ Aturan wajib:
         });
       }
 
-      // Poin Positif
       const positiveList = document.getElementById('positivePointsList');
       const positiveItems = Array.isArray(data.poin_positif) ? data.poin_positif : [];
       positiveList.innerHTML = '';
@@ -1198,7 +1199,6 @@ Aturan wajib:
         });
       }
 
-      // Poin Negatif
       const negativeList = document.getElementById('negativePointsList');
       const negativeItems = Array.isArray(data.poin_negatif) ? data.poin_negatif : [];
       negativeList.innerHTML = '';
@@ -1214,7 +1214,6 @@ Aturan wajib:
         });
       }
 
-      // Info Alergen
       const allergenChips = document.getElementById('allergenChips');
       allergenChips.innerHTML = '';
 
@@ -1256,8 +1255,8 @@ Aturan wajib:
 
         const steps = [
           { title: 'Membaca label komposisi...', desc: 'Mengekstrak daftar bahan dan tabel nilai gizi dari foto', pct: '30%' },
-          { title: 'Memeriksa gula, garam & BTP...', desc: 'Mencocokkan dengan batas aman anak usia ' + state.ageGroup, pct: '65%' },
-          { title: 'Menyusun rekomendasi ahli gizi...', desc: 'Menyiapkan ringkasan & saran penyajian untuk orang tua', pct: '90%' }
+          { title: 'Memeriksa gula, garam & BTP...', desc: 'Mencocokkan dengan batas aman ' + state.gender + ' (' + state.ageGroup + ')', pct: '65%' },
+          { title: 'Menyusun rekomendasi ahli gizi...', desc: 'Menyiapkan ringkasan & saran konsumsi', pct: '90%' }
         ];
         let stepIdx = 0;
         stepTitle.textContent = steps[0].title;
@@ -1283,7 +1282,7 @@ Aturan wajib:
     }
 
     // =========================================================================
-    // 7. HISTORY MANAGEMENT (LOCALSTORAGE)
+    // 8. HISTORY MANAGEMENT (LOCALSTORAGE)
     // =========================================================================
     function loadHistoryFromStorage() {
       try {
@@ -1309,6 +1308,7 @@ Aturan wajib:
           minute: '2-digit'
         }),
         ageGroup: state.ageGroup,
+        gender: state.gender,
         data: resultData
       };
 
@@ -1364,15 +1364,17 @@ Aturan wajib:
         card.className = 'bg-white rounded-2xl p-3.5 border border-cream-200 shadow-sm hover:border-sage-400 transition cursor-pointer flex items-center justify-between gap-3';
         card.onclick = () => {
           state.ageGroup = item.ageGroup || state.ageGroup;
+          state.gender = item.gender || state.gender;
           switchTab('scan');
           renderAnalysisResult(d);
         };
 
+        const genderInfo = item.gender ? ` • ${escapeHtml(item.gender)}` : '';
         card.innerHTML = `
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2 mb-1">
               <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${badgeStyle}">${badgeLabel}</span>
-              <span class="text-[11px] text-slate-400">${escapeHtml(item.timestamp)} • ${escapeHtml(item.ageGroup)}</span>
+              <span class="text-[11px] text-slate-400 truncate">${escapeHtml(item.timestamp)} • ${escapeHtml(item.ageGroup)}${genderInfo}</span>
             </div>
             <h4 class="text-sm font-bold text-slate-800 truncate">${escapeHtml(d.nama_produk_terdeteksi || 'Snack Anak')}</h4>
             <p class="text-xs text-slate-500 truncate mt-0.5">${escapeHtml(d.ringkasan_singkat || '')}</p>
@@ -1389,22 +1391,20 @@ Aturan wajib:
 
     function clearAllHistory() {
       state.history = [];
-      try {
-        localStorage.removeItem(STORAGE_KEY);
-      } catch (e) {}
+      localStorage.removeItem(STORAGE_KEY);
       updateHistoryBadge();
       renderHistoryList();
       showToast('Semua riwayat berhasil dihapus.', 'info');
     }
 
     // =========================================================================
-    // 8. UTILITIES (CLIPBOARD & TOAST)
+    // 9. UTILITIES (CLIPBOARD & TOAST)
     // =========================================================================
     function copyReportSummary() {
       if (!state.currentResult) return;
       const r = state.currentResult;
       const negatifText = r.poin_negatif?.length ? `\nPoin Negatif: ${r.poin_negatif.join('; ')}` : '';
-      const text = `🍎 *Hasil Cek Jajan (${state.ageGroup})*\nProduk: ${r.nama_produk_terdeteksi}\nStatus: ${r.status_keamanan} (Skor ${normalizeHealthScore(r.skor_kesehatan)}/10)\nKesimpulan: ${r.ringkasan_singkat}${negatifText}\nSaran: ${r.saran_penyajian}`;
+      const text = `🍎 *Hasil Cek Jajan (${state.gender}, ${state.ageGroup})*\nProduk: ${r.nama_produk_terdeteksi}\nStatus: ${r.status_keamanan} (Skor ${normalizeHealthScore(r.skor_kesehatan)}/10)\nKesimpulan: ${r.ringkasan_singkat}${negatifText}\nSaran: ${r.saran_penyajian}`;
 
       const textarea = document.createElement('textarea');
       textarea.value = text;
