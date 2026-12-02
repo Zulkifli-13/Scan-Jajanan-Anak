@@ -13,13 +13,12 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="CekJajan" />
 
-  <!-- Menghubungkan Manifest & Ikon Aplikasi Standar -->
-  <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
-  <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png" />
-  <link rel="apple-touch-icon" href="icon-192.png" />
+  <!-- Menghubungkan Manifest & Ikon Aplikasi -->
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23238249'/%3E%3Ccircle cx='256' cy='256' r='148' fill='none' stroke='%23ffffff' stroke-width='36'/%3E%3Cpath d='M196 258l42 42 84-88' fill='none' stroke='%23ffffff' stroke-width='36' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Memuat file database lokal sebagai referensi tambahan (opsional jika file tidak ada) -->
   <script src="./database.js" onerror="console.info('database.js opsional tidak ditemukan, lanjut mode standar.')"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -499,7 +498,87 @@
 
   <script>
     // =========================================================================
-    // 2B. PWA (PROGRESSIVE WEB APP) SETUP — STANDAR FILE FISIK (manifest & sw.js)
+    // 1. KONFIGURASI STORAGE & API KEY
+    // =========================================================================
+    const STORAGE_KEY = 'cekjajan_anak_ai_history_v1';
+    const API_KEY_STORAGE = 'cekjajan_gemini_api_key_v1';
+    const HARDCODED_API_KEY = '';
+
+    function getActiveApiKey() {
+      const saved = localStorage.getItem(API_KEY_STORAGE) || '';
+      return (saved || HARDCODED_API_KEY).trim();
+    }
+
+    function updateApiKeyBadge() {
+      const hasKey = Boolean(getActiveApiKey());
+      const badgeText = document.getElementById('apiKeyStatusText');
+      const btn = document.getElementById('btnOpenApiModal');
+      if (hasKey) {
+        badgeText.textContent = 'Key Aktif';
+        btn.className = 'px-2.5 py-2 rounded-xl bg-emerald-400/25 hover:bg-emerald-400/35 border border-emerald-200/50 text-[11px] font-bold flex items-center gap-1 transition active:scale-95';
+      } else {
+        badgeText.textContent = 'Set Key';
+        btn.className = 'px-2.5 py-2 rounded-xl bg-amber-400 text-amber-950 hover:bg-amber-300 border border-amber-200 text-[11px] font-extrabold flex items-center gap-1 shadow-sm transition active:scale-95';
+      }
+    }
+
+    function toggleApiKeyModal(show) {
+      const modal = document.getElementById('apiKeyModal');
+      if (show) {
+        document.getElementById('apiKeyInput').value = localStorage.getItem(API_KEY_STORAGE) || '';
+        modal.classList.remove('hidden');
+      } else {
+        modal.classList.add('hidden');
+      }
+    }
+
+    function saveApiKeyFromModal() {
+      const val = document.getElementById('apiKeyInput').value.trim();
+      if (!val) {
+        showToast('Silakan tempel kode API Key terlebih dahulu.', 'error');
+        return;
+      }
+      localStorage.setItem(API_KEY_STORAGE, val);
+      updateApiKeyBadge();
+      toggleApiKeyModal(false);
+      showToast('API Key Gemini berhasil disimpan!', 'success');
+    }
+
+    function removeSavedApiKey() {
+      localStorage.removeItem(API_KEY_STORAGE);
+      document.getElementById('apiKeyInput').value = '';
+      updateApiKeyBadge();
+      showToast('API Key dihapus dari browser.', 'info');
+    }
+
+    // =========================================================================
+    // 2. APPLICATION STATE & INISIALISASI
+    // =========================================================================
+    const state = {
+      ageGroup: '4-6 Tahun',
+      allergies: [],
+      imageBase64: null,
+      imageMimeType: 'image/jpeg',
+      currentResult: null,
+      history: []
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setupPWASupport();
+      updateApiKeyBadge();
+      loadHistoryFromStorage();
+      setupNavigationTabs();
+      setupProfileSelectors();
+      setupImageUploader();
+      setupAnalyzeButton();
+
+      if (!getActiveApiKey()) {
+        toggleApiKeyModal(true);
+      }
+    });
+
+    // =========================================================================
+    // 2B. PWA (PROGRESSIVE WEB APP) SETUP
     // =========================================================================
     let deferredInstallPrompt = null;
 
@@ -507,16 +586,14 @@
       const btnInstall = document.getElementById('btnInstallPwa');
       const nativeBox = document.getElementById('nativeInstallPromptBox');
 
-      // 1. Mendaftarkan Service Worker fisik (./sw.js)
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
           navigator.serviceWorker.register('./sw.js', { scope: './' })
             .then((reg) => console.log('Service Worker aktif:', reg.scope))
-            .catch((err) => console.warn('Service Worker belum aktif (pastikan di-host via HTTPS):', err));
+            .catch((err) => console.warn('Gagal mendaftarkan Service Worker:', err));
         });
       }
 
-      // 2. Menangkap event instalasi resmi dari Chrome Android
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         deferredInstallPrompt = e;
@@ -529,7 +606,6 @@
         }
       });
 
-      // 3. Sembunyikan tombol jika aplikasi baru saja terinstal
       window.addEventListener('appinstalled', () => {
         deferredInstallPrompt = null;
         if (btnInstall) btnInstall.classList.add('hidden');
@@ -537,7 +613,6 @@
         showToast('Aplikasi CekJajan berhasil dipasang di HP!', 'success');
       });
 
-      // 4. Sembunyikan tombol Install jika sudah dibuka dalam mode aplikasi penuh (Standalone)
       if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
         if (btnInstall) btnInstall.classList.add('hidden');
       }
@@ -892,7 +967,6 @@ Aturan wajib:
         }
       };
 
-      // Menggunakan model terbaru yang aktif untuk pengguna baru di Google AI Studio
       const modelsToTry = ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash'];
       let lastError = null;
 
@@ -915,7 +989,6 @@ Aturan wajib:
                 errDetail = errJson?.error?.message || '';
               } catch (e) {}
 
-              // Jika model belum tersedia (404), langsung lanjut ke fallback model berikutnya
               if (response.status === 404) {
                 lastError = new Error(`HTTP 404${errDetail ? ': ' + errDetail : ''}`);
                 break;
