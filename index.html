@@ -447,13 +447,18 @@
 
       <!-- 3. Kartu Hasil Analisis AI -->
       <section id="resultSection" class="hidden space-y-3.5">
-        <div class="flex items-center justify-between px-1">
+        <div class="px-1 space-y-1.5">
           <h2 class="text-sm font-extrabold text-slate-800 flex items-center gap-1.5">
-            <span>📋</span> Laporan Analisis Gizi AI
+            <span>📋</span> Laporan Analisis Gizi
           </h2>
-          <span id="resultProfileTag" class="text-[11px] font-semibold bg-sky-100 text-sky-800 px-2.5 py-0.5 rounded-full">
-            Anak (5–11 Tahun)
-          </span>
+          <div class="flex flex-col items-start gap-1">
+            <span id="resultProfileTag" class="inline-flex items-center text-[11px] font-semibold bg-sky-100 text-sky-800 px-2.5 py-0.5 rounded-full">
+              Perempuan • Ibu Menyusui • Dewasa (19–59 Tahun)
+            </span>
+            <span id="resultAllergyTag" class="inline-flex items-center text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200/80 px-2.5 py-0.5 rounded-full">
+              Alergi : Tidak ada
+            </span>
+          </div>
         </div>
 
         <!-- Main Status Card -->
@@ -1269,6 +1274,7 @@ Aturan wajib:
 
       const resultSection = document.getElementById('resultSection');
       const resultProfileTag = document.getElementById('resultProfileTag');
+      const resultAllergyTag = document.getElementById('resultAllergyTag');
       const statusCard = document.getElementById('resultStatusCard');
       const statusBadge = document.getElementById('statusBadge');
       const scoreBox = document.getElementById('scoreBox');
@@ -1276,13 +1282,18 @@ Aturan wajib:
       const productNameText = document.getElementById('productNameText');
       const summaryText = document.getElementById('summaryText');
 
-      const displayGender = (state.gender === 'Perempuan' && state.femaleCondition !== 'Normal')
-        ? state.femaleCondition
-        : state.gender;
+      const profileParts = [state.gender];
+      if (state.gender === 'Perempuan' && state.femaleCondition !== 'Normal') {
+        profileParts.push(state.femaleCondition);
+      }
+      profileParts.push(state.ageGroup);
 
-      resultProfileTag.textContent = data.mode_analisis === 'FOTO_MAKANAN'
-        ? `🍽️ Foto • ${displayGender} • ${state.ageGroup}`
-        : `🏷️ Label • ${displayGender} • ${state.ageGroup}`;
+      resultProfileTag.textContent = profileParts.join(' • ');
+      if (resultAllergyTag) {
+        resultAllergyTag.textContent = state.allergies.length > 0
+          ? `Alergi : ${state.allergies.join(', ')}`
+          : 'Alergi : Tidak ada';
+      }
       productNameText.textContent = data.nama_produk_terdeteksi || 'Makanan / Produk Anak';
       scoreValueText.textContent = data.skor_kesehatan;
       summaryText.textContent = data.ringkasan_singkat || '-';
@@ -1466,6 +1477,7 @@ Aturan wajib:
         }),
         ageGroup: state.ageGroup,
         gender: (state.gender === 'Perempuan' && state.femaleCondition !== 'Normal') ? `Perempuan (${state.femaleCondition})` : state.gender,
+        allergies: [...state.allergies],
         data: resultData
       };
 
@@ -1523,6 +1535,16 @@ Aturan wajib:
         card.className = 'bg-white rounded-2xl p-3.5 border border-cream-200 shadow-sm hover:border-sage-400 transition cursor-pointer flex items-center justify-between gap-3';
         card.onclick = () => {
           state.ageGroup = item.ageGroup || state.ageGroup;
+          if (item.gender && item.gender.startsWith('Perempuan (')) {
+            state.gender = 'Perempuan';
+            state.femaleCondition = item.gender.replace('Perempuan (', '').replace(')', '');
+          } else if (item.gender) {
+            state.gender = item.gender;
+            state.femaleCondition = 'Normal';
+          }
+          if (Array.isArray(item.allergies)) {
+            state.allergies = [...item.allergies];
+          }
           switchTab('scan');
           renderAnalysisResult(d);
         };
@@ -1560,11 +1582,15 @@ Aturan wajib:
     function copyReportSummary() {
       if (!state.currentResult) return;
       const r = state.currentResult;
-      const profileLabel = (state.gender === 'Perempuan' && state.femaleCondition !== 'Normal')
-        ? `Perempuan - ${state.femaleCondition}, ${state.ageGroup}`
-        : `${state.gender}, ${state.ageGroup}`;
+      const profileParts = [state.gender];
+      if (state.gender === 'Perempuan' && state.femaleCondition !== 'Normal') {
+        profileParts.push(state.femaleCondition);
+      }
+      profileParts.push(state.ageGroup);
+      const profileLabel = profileParts.join(' • ');
+      const allergyLine = `\nAlergi : ${state.allergies.length > 0 ? state.allergies.join(', ') : 'Tidak ada'}`;
       const negatifText = r.poin_negatif?.length ? `\nPoin Negatif: ${r.poin_negatif.join('; ')}` : '';
-      const text = `🍎 *Hasil Cek Jajan (${profileLabel})*\nProduk: ${r.nama_produk_terdeteksi}\nStatus: ${r.status_keamanan} (Skor ${normalizeHealthScore(r.skor_kesehatan)}/10)\nKesimpulan: ${r.ringkasan_singkat}${negatifText}\nSaran: ${r.saran_penyajian}`;
+      const text = `🍎 *Hasil Cek Jajan (${profileLabel})*${allergyLine}\nProduk: ${r.nama_produk_terdeteksi}\nStatus: ${r.status_keamanan} (Skor ${normalizeHealthScore(r.skor_kesehatan)}/10)\nKesimpulan: ${r.ringkasan_singkat}${negatifText}\nSaran: ${r.saran_penyajian}`;
 
       const textarea = document.createElement('textarea');
       textarea.value = text;
