@@ -395,181 +395,204 @@
 
   <script>
     // =========================================================================
-    // STATE MANAGEMENT & KONFIGURASI
+    // KONFIGURASI API KEY & STATE MANAGEMENT
     // =========================================================================
+    // Tempelkan Gemini API Key milik Anda di dalam tanda kutip di bawah ini
+    // agar pengguna langsung bisa memindai tanpa perlu input API Key manual:
+    const DEFAULT_GEMINI_API_KEY = "";
+
     const STORAGE_KEY = 'cekjajan_anak_history_v1';
 
     const state = {
-      selectedAge: '4-6 Tahun',
-      selectedAllergies: [],
+      ageGroup: '4-6 Tahun',
+      allergies: [],
       compressedBase64: null,
       compressedMimeType: 'image/jpeg',
-      lastAnalysisResult: null,
+      currentResult: null,
       history: []
     };
 
     // =========================================================================
-    // INISIALISASI APLIKASI
+    // INITIALIZATION & EVENT LISTENERS
     // =========================================================================
     document.addEventListener('DOMContentLoaded', () => {
       loadHistoryFromStorage();
-      setupEventListeners();
+      setupNavigationTabs();
+      setupProfileSelectors();
+      setupImageUpload();
     });
 
-    function setupEventListeners() {
-      // Tab navigation
-      document.getElementById('tabScan').addEventListener('click', () => switchTab('scan'));
-      document.getElementById('tabHistory').addEventListener('click', () => switchTab('history'));
-
-      // Age group selection
-      document.querySelectorAll('.age-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          document.querySelectorAll('.age-btn').forEach(b => {
-            b.classList.remove('active', 'border-2', 'border-sage-500', 'bg-sage-50', 'text-sage-700', 'font-bold', 'shadow-sm');
-            b.classList.add('border', 'border-slate-200', 'bg-slate-50', 'text-slate-600', 'font-semibold');
-          });
-          btn.classList.remove('border', 'border-slate-200', 'bg-slate-50', 'text-slate-600', 'font-semibold');
-          btn.classList.add('active', 'border-2', 'border-sage-500', 'bg-sage-50', 'text-sage-700', 'font-bold', 'shadow-sm');
-          state.selectedAge = btn.dataset.age;
-        });
-      });
-
-      // Allergy toggle buttons
-      document.querySelectorAll('.allergy-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const allergy = btn.dataset.allergy;
-          const idx = state.selectedAllergies.indexOf(allergy);
-          if (idx > -1) {
-            state.selectedAllergies.splice(idx, 1);
-            btn.classList.remove('border-rose-400', 'bg-rose-50', 'text-rose-700', 'font-bold');
-            btn.classList.add('border-slate-200', 'bg-white', 'text-slate-600', 'font-medium');
-          } else {
-            state.selectedAllergies.push(allergy);
-            btn.classList.remove('border-slate-200', 'bg-white', 'text-slate-600', 'font-medium');
-            btn.classList.add('border-rose-400', 'bg-rose-50', 'text-rose-700', 'font-bold');
-          }
-          updateAllergyLabel();
-        });
-      });
-      // Image upload & client-side compression (Mode Scan Kamera & Mode Upload Galeri)
-      document.getElementById('cameraInput').addEventListener('change', handleImageUpload);
-      document.getElementById('galleryInput').addEventListener('change', handleImageUpload);
-
-      // Analyze uploaded image button
-      document.getElementById('btnAnalyze').addEventListener('click', analyzeUploadedImage);
-    }
-
-    function updateAllergyLabel() {
-      const label = document.getElementById('allergyActiveLabel');
-      if (state.selectedAllergies.length === 0) {
-        label.textContent = 'Tidak ada alergi dipilih';
-        label.className = 'text-[11px] font-medium text-sage-600';
-      } else {
-        label.textContent = `Waspada: ${state.selectedAllergies.join(', ')}`;
-        label.className = 'text-[11px] font-bold text-rose-600';
-      }
-    }
-
-    function switchTab(tab) {
-      const viewScan = document.getElementById('viewScan');
-      const viewHistory = document.getElementById('viewHistory');
+    function setupNavigationTabs() {
       const tabScan = document.getElementById('tabScan');
       const tabHistory = document.getElementById('tabHistory');
 
-      if (tab === 'scan') {
+      tabScan.addEventListener('click', () => switchTab('scan'));
+      tabHistory.addEventListener('click', () => switchTab('history'));
+    }
+
+    function switchTab(tabName) {
+      const tabScan = document.getElementById('tabScan');
+      const tabHistory = document.getElementById('tabHistory');
+      const viewScan = document.getElementById('viewScan');
+      const viewHistory = document.getElementById('viewHistory');
+
+      if (tabName === 'scan') {
         viewScan.classList.remove('hidden');
         viewHistory.classList.add('hidden');
+
         tabScan.className = 'py-2.5 px-3 rounded-xl text-xs font-bold bg-white text-sage-700 shadow-sm transition flex items-center justify-center gap-1.5';
         tabHistory.className = 'py-2.5 px-3 rounded-xl text-xs font-semibold text-white/90 hover:text-white transition flex items-center justify-center gap-1.5';
       } else {
         viewScan.classList.add('hidden');
         viewHistory.classList.remove('hidden');
+
         tabHistory.className = 'py-2.5 px-3 rounded-xl text-xs font-bold bg-white text-sage-700 shadow-sm transition flex items-center justify-center gap-1.5';
         tabScan.className = 'py-2.5 px-3 rounded-xl text-xs font-semibold text-white/90 hover:text-white transition flex items-center justify-center gap-1.5';
         renderHistoryList();
       }
     }
 
-    // =========================================================================
-    // KOMPRESI GAMBAR CLIENT-SIDE (HTML5 CANVAS)
-    // =========================================================================
-    function handleImageUpload(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
+    function setupProfileSelectors() {
+      // Age Group Buttons
+      const ageButtons = document.querySelectorAll('.age-btn');
+      ageButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          ageButtons.forEach(b => {
+            b.className = 'age-btn py-2.5 px-2 rounded-2xl text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-600 hover:border-sage-500 transition';
+          });
+          btn.className = 'age-btn active py-2.5 px-2 rounded-2xl text-xs font-bold border-2 border-sage-500 bg-sage-50 text-sage-700 shadow-sm transition';
+          state.ageGroup = btn.dataset.age;
+        });
+      });
 
-      const originalSizeKB = Math.round(file.size / 1024);
-      showToast('Memuat & menyiapkan foto...');
+      // Allergy Toggle Chips
+      const allergyButtons = document.querySelectorAll('.allergy-btn');
+      const allergyActiveLabel = document.getElementById('allergyActiveLabel');
 
-      const reader = new FileReader();
+      allergyButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const allergy = btn.dataset.allergy;
+          const idx = state.allergies.indexOf(allergy);
 
-      reader.onerror = function () {
-        showToast('Gagal membaca file foto dari perangkat. Coba pilih foto lain.');
-      };
-
-      reader.onload = function (e) {
-        const img = new Image();
-
-        img.onerror = function () {
-          showToast('Format gambar tidak didukung oleh browser HP ini. Gunakan format JPG/PNG.');
-        };
-
-        img.onload = function () {
-          try {
-            const MAX_DIMENSION = 1024;
-            let width = img.width;
-            let height = img.height;
-
-            if (width > MAX_DIMENSION || height > MAX_DIMENSION) {
-              if (width > height) {
-                height = Math.round((height * MAX_DIMENSION) / width);
-                width = MAX_DIMENSION;
-              } else {
-                width = Math.round((width * MAX_DIMENSION) / height);
-                height = MAX_DIMENSION;
-              }
-            }
-
-            const canvas = document.createElement('canvas');
-            canvas.width = width;
-            canvas.height = height;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, width, height);
-
-            const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.82);
-            const base64Data = compressedDataUrl.split(',')[1];
-            const compressedSizeKB = Math.round((base64Data.length * 3) / 4 / 1024);
-
-            state.compressedBase64 = base64Data;
-            state.compressedMimeType = 'image/jpeg';
-
-            document.getElementById('imagePreview').src = compressedDataUrl;
-            document.getElementById('emptyUploadState').classList.add('hidden');
-            document.getElementById('previewUploadState').classList.remove('hidden');
-            document.getElementById('compressionStatsText').textContent =
-              `Siap kirim (${originalSizeKB} KB → ${compressedSizeKB} KB)`;
-
-            const btnAnalyze = document.getElementById('btnAnalyze');
-            btnAnalyze.disabled = false;
-            btnAnalyze.className = 'w-full py-3.5 px-4 rounded-2xl font-bold text-sm text-white bg-sage-600 hover:bg-sage-700 active:scale-[0.99] cursor-pointer shadow-md transition flex items-center justify-center gap-2';
-            hideToast();
-          } catch (err) {
-            showToast('Gagal memproses gambar di browser HP: ' + (err.message || 'Memori penuh'));
+          if (idx === -1) {
+            state.allergies.push(allergy);
+            btn.className = 'allergy-btn py-2 px-3 rounded-xl text-xs font-bold border-2 border-rose-400 bg-rose-50 text-rose-700 transition';
+          } else {
+            state.allergies.splice(idx, 1);
+            btn.className = 'allergy-btn py-2 px-3 rounded-xl text-xs font-medium border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition';
           }
-        };
-        img.src = e.target.result;
-      };
 
-      reader.readAsDataURL(file);
+          if (state.allergies.length === 0) {
+            allergyActiveLabel.textContent = 'Tidak ada alergi dipilih';
+            allergyActiveLabel.className = 'text-[11px] font-medium text-sage-600';
+          } else {
+            allergyActiveLabel.textContent = `Aktif: ${state.allergies.join(', ')}`;
+            allergyActiveLabel.className = 'text-[11px] font-bold text-rose-600';
+          }
+        });
+      });
     }
 
-    function clearSelectedImage(event) {
-      if (event) event.stopPropagation();
+    // =========================================================================
+    // CLIENT-SIDE IMAGE COMPRESSION (HTML5 CANVAS)
+    // =========================================================================
+    function setupImageUpload() {
+      const cameraInput = document.getElementById('cameraInput');
+      const galleryInput = document.getElementById('galleryInput');
+      const btnAnalyze = document.getElementById('btnAnalyze');
+
+      const handleFileSelected = async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+
+        try {
+          showToast('Memproses & mengompresi foto kemasan...', 'info');
+          const compressed = await compressImageFile(file, 1024, 0.82);
+
+          state.compressedBase64 = compressed.base64;
+          state.compressedMimeType = compressed.mimeType;
+
+          document.getElementById('imagePreview').src = compressed.dataUrl;
+          document.getElementById('compressionStatsText').textContent =
+            `Siap dianalisis (${compressed.originalKB} KB → ${compressed.compressedKB} KB)`;
+
+          document.getElementById('emptyUploadState').classList.add('hidden');
+          document.getElementById('previewUploadState').classList.remove('hidden');
+
+          // Enable Analyze button
+          btnAnalyze.disabled = false;
+          btnAnalyze.className = 'w-full py-3.5 px-4 rounded-2xl font-bold text-sm text-white bg-sage-600 hover:bg-sage-700 active:scale-[0.99] shadow-md cursor-pointer transition flex items-center justify-center gap-2';
+          hideToast();
+        } catch (err) {
+          console.error('Image compression error:', err);
+          showToast('Gagal memproses foto. Coba pilih gambar lain.', 'error');
+        }
+      };
+
+      cameraInput.addEventListener('change', handleFileSelected);
+      galleryInput.addEventListener('change', handleFileSelected);
+      btnAnalyze.addEventListener('click', handleAnalyzeRealImage);
+    }
+
+    function compressImageFile(file, maxWidth = 1024, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        const originalKB = Math.max(1, Math.round(file.size / 1024));
+        const reader = new FileReader();
+
+        reader.onerror = () => {
+          reject(new Error('Gagal membaca file gambar dari perangkat.'));
+        };
+
+        reader.onload = (event) => {
+          const img = new Image();
+
+          img.onerror = () => {
+            reject(new Error('Format gambar tidak didukung oleh browser.'));
+          };
+
+          img.onload = () => {
+            try {
+              let width = img.width;
+              let height = img.height;
+
+              if (width > maxWidth) {
+                height = Math.round((height * maxWidth) / width);
+                width = maxWidth;
+              }
+
+              const canvas = document.createElement('canvas');
+              canvas.width = width;
+              canvas.height = height;
+
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, width, height);
+
+              const mimeType = 'image/jpeg';
+              const dataUrl = canvas.toDataURL(mimeType, quality);
+              const base64 = dataUrl.split(',')[1];
+              const compressedKB = Math.max(1, Math.round((base64.length * 3) / 4 / 1024));
+
+              resolve({ dataUrl, base64, mimeType, originalKB, compressedKB });
+            } catch (canvasErr) {
+              reject(canvasErr);
+            }
+          };
+
+          img.src = event.target.result;
+        };
+
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function clearSelectedImage(e) {
+      if (e) e.stopPropagation();
       state.compressedBase64 = null;
       document.getElementById('cameraInput').value = '';
       document.getElementById('galleryInput').value = '';
       document.getElementById('imagePreview').src = '';
-      document.getElementById('previewUploadState').classList.add('hidden');
       document.getElementById('emptyUploadState').classList.remove('hidden');
+      document.getElementById('previewUploadState').classList.add('hidden');
 
       const btnAnalyze = document.getElementById('btnAnalyze');
       btnAnalyze.disabled = true;
@@ -577,69 +600,92 @@
     }
 
     // =========================================================================
-    // INTEGRASI GEMINI MULTIMODAL VISION API
+    // GEMINI MULTIMODAL API INTEGRATION
     // =========================================================================
-    async function analyzeUploadedImage() {
+    async function handleAnalyzeRealImage() {
       if (!state.compressedBase64) {
-        showToast('Silakan ambil atau pilih foto komposisi kemasan terlebih dahulu.');
+        showToast('Silakan ambil atau pilih foto komposisi terlebih dahulu.', 'error');
         return;
       }
 
       const customProductName = document.getElementById('productNameInput').value.trim();
 
-      document.getElementById('resultSection').classList.add('hidden');
-      startLoadingAnimation();
+      showLoadingSequence();
+      const btnAnalyze = document.getElementById('btnAnalyze');
+      btnAnalyze.disabled = true;
 
       try {
-        const analysisData = await callGeminiVisionAPI(
+        const resultData = await callGeminiVisionAPI(
           state.compressedBase64,
           state.compressedMimeType,
-          state.selectedAge,
-          state.selectedAllergies,
+          state.ageGroup,
+          state.allergies,
           customProductName
         );
 
-        stopLoadingAnimation();
-        renderAnalysisResult(analysisData, true);
+        hideLoadingSequence();
+        btnAnalyze.disabled = false;
+
+        if (resultData.status_keamanan === 'FOTO_TIDAK_JELAS') {
+          showToast(
+            resultData.ringkasan_singkat || 'Tulisan komposisi kurang jelas. Coba foto lebih dekat dengan cahaya terang.',
+            'error'
+          );
+          return;
+        }
+
+        // Jika user mengetik nama produk dan AI tidak mendeteksinya di kemasan, gunakan inputan user
+        if (
+          customProductName &&
+          (!resultData.nama_produk_terdeteksi ||
+            resultData.nama_produk_terdeteksi.toLowerCase().includes('tidak terdeteksi'))
+        ) {
+          resultData.nama_produk_terdeteksi = customProductName;
+        }
+
+        resultData.skor_kesehatan = normalizeHealthScore(resultData.skor_kesehatan);
+
+        renderAnalysisResult(resultData);
+        saveResultToHistory(resultData);
       } catch (error) {
-        stopLoadingAnimation();
-        const detailMsg = error && error.message ? error.message : 'Koneksi terputus atau server sibuk';
-        showToast(`Gagal memproses foto (${detailMsg}). Pastikan dibuka lewat Preview/HTTPS dan coba lagi.`);
+        console.error('Gemini API Error:', error);
+        hideLoadingSequence();
+        btnAnalyze.disabled = false;
+
+        const errMsg = error && error.message ? error.message : 'Terjadi gangguan jaringan.';
+        showToast(`Gagal memproses foto (${errMsg}). Pastikan dibuka lewat Preview/HTTPS dan coba lagi.`, 'error');
       }
     }
 
     async function callGeminiVisionAPI(base64Image, mimeType, ageGroup, allergies, customProductName = '') {
-      const apiKey = ""; // Disediakan otomatis oleh runtime environment
+      const apiKey = DEFAULT_GEMINI_API_KEY.trim(); // Menggunakan API Key bawaan milik Anda
       const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
 
       const systemInstruction = `Kamu adalah ahli gizi anak yang ramah, objektif, dan edukatif. Tugasmu adalah menganalisis foto komposisi (ingredients) dan tabel informasi nilai gizi dari kemasan makanan/snack anak.
 
 Analisis berdasarkan:
-1. Konteks jenis produk (jika nama produk diberikan oleh pengguna atau terlihat di kemasan, jelaskan secara singkat karakteristik snack tersebut dalam ringkasan).
-2. Kadar Gula Tambahan (waspadai nama lain gula seperti sirup jagung tinggi fruktosa, sukrosa, dekstrosa, maltodekstrin).
-3. Kadar Garam (Natrium/Sodium) dibandingkan batas harian anak usia ${ageGroup}.
-4. Bahan Tambahan Pangan (BTP): pemanis buatan (aspartam, sukralosa, asesulfam-K), pewarna sintetis (Tartrazin CI 19140, Merah Allura, Ponceau 4R, dll.), pengawet, dan penguat rasa (MSG).
-5. Lemak jenuh dan lemak trans.
-6. Potensi alergen umum (Susu, Kacang, Kedelai, Gluten, Telur).
+1. Kadar Gula Tambahan (waspadai nama lain gula seperti sirup jagung tinggi fruktosa, sukrosa, dekstrosa, maltodekstrin).
+2. Kadar Garam (Natrium/Sodium) dibandingkan batas harian anak usia ${ageGroup}.
+3. Bahan Tambahan Pangan (BTP): pemanis buatan (aspartam, sukralosa, asesulfam-K), pewarna sintetis (Tartrazin CI 19140, Merah Allura, dll.), pengawet, dan penguat rasa (MSG).
+4. Lemak jenuh dan lemak trans.
+5. Potensi alergen umum (susu, kacang, kedelai, gluten, telur).
+6. Konteks nama produk/merek (jika diberikan oleh orang tua) untuk menjelaskan karakteristik produk secara menyeluruh selain dari tabel komposisi dan nilai gizi.
 
-Jika pengguna memasukkan nama produk secara manual, gunakan nama tersebut untuk "nama_produk_terdeteksi" (atau lengkapi jika ada detail varian yang terbaca di foto).
+Jika gambar terlalu buram/terpotong dan komposisi tidak terbaca, kembalikan status_keamanan = "FOTO_TIDAK_JELAS" dan berikan penjelasan di ringkasan_singkat.
 
-Berikan "skor_kesehatan" berupa bilangan bulat WAJIB dalam rentang 1 sampai 10 (skala 1-10, contoh: 8 untuk sangat baik, 6 untuk cukup/batasi, 3 untuk kurang baik). JANGAN gunakan skala 1-100.
+PENTING: Nilai skor_kesehatan WAJIB menggunakan skala 1 sampai 10 (contoh: 7), BUKAN skala 100 (jangan tulis 70).
 
-Sertakan daftar "poin_negatif" yang berisi ringkasan kekurangan nutrisi atau komposisi produk (misal: tinggi gula tambahan, natrium berlebih, rendah serat, mengandung pemanis/pewarna sintetis) jika memang ditemukan pada kemasan. Jika produk sangat baik dan tidak ada kekurangan berarti, kembalikan array kosong [].
+Berikan output HANYA dalam format JSON valid sesuai skema yang ditentukan.`;
 
-Jika foto terlalu buram, terpotong, atau bukan kemasan makanan sehingga teks komposisi tidak terbaca sama sekali, set status_keamanan menjadi "FOTO_TIDAK_JELAS".
-Gunakan bahasa Indonesia yang hangat, mudah dipahami orang tua, tanpa menakut-nakuti berlebihan namun tetap jujur.`;
+      const allergyNote = allergies.length > 0
+        ? `Anak memiliki riwayat alergi terhadap: ${allergies.join(', ')}. Soroti jika ada bahan terkait.`
+        : `Tidak ada alergi spesifik yang dicatat, tetap sebutkan alergen umum bila ada.`;
 
-      const allergyText = allergies.length > 0
-        ? `Anak memiliki riwayat alergi terhadap: ${allergies.join(', ')}. Beri perhatian khusus jika ada bahan turunan alergen tersebut.`
-        : 'Anak tidak memiliki catatan alergi khusus.';
+      const productNote = customProductName
+        ? `Orang tua menginformasikan nama/merek produk ini adalah: "${customProductName}". Gunakan informasi nama produk ini sebagai bahan penjelasan tambahan mengenai karakteristik produk selain dari komposisi dan informasi nilai gizinya.`
+        : `Orang tua tidak menginputkan nama produk secara manual; deteksi dari kemasan jika terlihat.`;
 
-      const productContextText = customProductName
-        ? `Nama produk yang diinput pengguna adalah: "${customProductName}". Gunakan informasi nama produk ini sebagai konteks penjelasan selain dari pembacaan foto komposisi dan nilai gizi.`
-        : 'Nama produk tidak diinput manual, silakan deteksi dari kemasan jika terlihat.';
-
-      const userPrompt = `Tolong analisis foto komposisi dan nilai gizi snack ini untuk anak usia ${ageGroup}. ${productContextText} ${allergyText}`;
+      const userPrompt = `Tolong analisis foto komposisi dan informasi nilai gizi snack ini untuk anak usia ${ageGroup}. ${allergyNote} ${productNote}`;
 
       const payload = {
         systemInstruction: {
@@ -647,7 +693,7 @@ Gunakan bahasa Indonesia yang hangat, mudah dipahami orang tua, tanpa menakut-na
         },
         contents: [
           {
-            role: "user",
+            role: 'user',
             parts: [
               { text: userPrompt },
               {
@@ -660,308 +706,307 @@ Gunakan bahasa Indonesia yang hangat, mudah dipahami orang tua, tanpa menakut-na
           }
         ],
         generationConfig: {
-          responseMimeType: "application/json",
+          temperature: 0.2,
+          responseMimeType: 'application/json',
           responseSchema: {
-            type: "OBJECT",
+            type: 'OBJECT',
             properties: {
-              nama_produk_terdeteksi: { type: "STRING" },
+              nama_produk_terdeteksi: { type: 'STRING' },
               status_keamanan: {
-                type: "STRING",
-                enum: ["AMAN", "BATASI", "HINDARI", "FOTO_TIDAK_JELAS"]
+                type: 'STRING',
+                enum: ['AMAN', 'BATASI', 'HINDARI', 'FOTO_TIDAK_JELAS']
               },
               skor_kesehatan: {
-                type: "INTEGER",
-                description: "Skor kesehatan produk wajib dalam skala 1 sampai 10 (bukan 1-100)."
+                type: 'INTEGER',
+                description: 'Skor kesehatan dari 1 (sangat buruk) sampai 10 (sangat baik). Gunakan skala 1-10, bukan 1-100.'
               },
-              ringkasan_singkat: { type: "STRING" },
+              ringkasan_singkat: { type: 'STRING' },
               poin_positif: {
-                type: "ARRAY",
-                items: { type: "STRING" }
+                type: 'ARRAY',
+                items: { type: 'STRING' }
               },
               poin_negatif: {
-                type: "ARRAY",
-                items: { type: "STRING" }
+                type: 'ARRAY',
+                items: { type: 'STRING' }
               },
               bahan_perlu_diwaspadai: {
-                type: "ARRAY",
+                type: 'ARRAY',
                 items: {
-                  type: "OBJECT",
+                  type: 'OBJECT',
                   properties: {
-                    nama_bahan: { type: "STRING" },
-                    alasan: { type: "STRING" }
+                    nama_bahan: { type: 'STRING' },
+                    alasan: { type: 'STRING' }
                   },
-                  required: ["nama_bahan", "alasan"]
+                  required: ['nama_bahan', 'alasan']
                 }
               },
               info_alergen: {
-                type: "ARRAY",
-                items: { type: "STRING" }
+                type: 'ARRAY',
+                items: { type: 'STRING' }
               },
-              saran_penyajian: { type: "STRING" }
+              saran_penyajian: { type: 'STRING' }
             },
             required: [
-              "nama_produk_terdeteksi",
-              "status_keamanan",
-              "skor_kesehatan",
-              "ringkasan_singkat",
-              "poin_positif",
-              "poin_negatif",
-              "bahan_perlu_diwaspadai",
-              "info_alergen",
-              "saran_penyajian"
+              'nama_produk_terdeteksi',
+              'status_keamanan',
+              'skor_kesehatan',
+              'ringkasan_singkat',
+              'poin_positif',
+              'poin_negatif',
+              'bahan_perlu_diwaspadai',
+              'info_alergen',
+              'saran_penyajian'
             ]
           }
         }
       };
 
-      // Exponential backoff retry logic
-      const delays = [1000, 2000, 4000];
-      for (let attempt = 0; attempt <= delays.length; attempt++) {
+      const response = await fetch(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      if (!response.ok) {
+        let detail = '';
         try {
-          const response = await fetch(apiUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-
-          if (!response.ok) {
-            let errDetail = `HTTP ${response.status}`;
-            try {
-              const errJson = await response.json();
-              if (errJson?.error?.message) {
-                errDetail += `: ${errJson.error.message}`;
-              }
-            } catch (_) {}
-            throw new Error(errDetail);
-          }
-
-          const result = await response.json();
-          const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (!rawText) {
-            throw new Error('Respons AI kosong atau terblokir filter');
-          }
-
-          return JSON.parse(rawText);
-        } catch (err) {
-          if (attempt === delays.length) throw err;
-          await new Promise(res => setTimeout(res, delays[attempt]));
-        }
+          const errJson = await response.json();
+          detail = errJson?.error?.message ? `: ${errJson.error.message}` : '';
+        } catch (_) {}
+        throw new Error(`HTTP ${response.status}${detail}`);
       }
-    }
 
-    // =========================================================================
-    // ANIMASI LOADING INFORMATIF
-    // =========================================================================
-    let loadingTimer = null;
+      const data = await response.json();
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
 
-    function startLoadingAnimation() {
-      const loadingCard = document.getElementById('loadingCard');
-      const titleEl = document.getElementById('loadingStepTitle');
-      const descEl = document.getElementById('loadingStepDesc');
-      const barEl = document.getElementById('loadingProgressBar');
-
-      const steps = [
-        { title: 'Membaca tulisan komposisi...', desc: 'Mengekstrak daftar bahan & nilai gizi dari foto kemasan', progress: '35%' },
-        { title: 'Mengecek kadar gula & natrium...', desc: `Menyesuaikan dengan batas harian anak usia ${state.selectedAge}`, progress: '70%' },
-        { title: 'Menyusun saran ahli gizi...', desc: 'Memeriksa bahan tambahan pangan & potensi alergen', progress: '92%' }
-      ];
-
-      let idx = 0;
-      titleEl.textContent = steps[0].title;
-      descEl.textContent = steps[0].desc;
-      barEl.style.width = steps[0].progress;
-
-      loadingCard.classList.remove('hidden');
-      loadingCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
-
-      loadingTimer = setInterval(() => {
-        idx = (idx + 1) % steps.length;
-        titleEl.textContent = steps[idx].title;
-        descEl.textContent = steps[idx].desc;
-        barEl.style.width = steps[idx].progress;
-      }, 1500);
-    }
-
-    function stopLoadingAnimation() {
-      if (loadingTimer) {
-        clearInterval(loadingTimer);
-        loadingTimer = null;
+      if (!rawText) {
+        throw new Error('Respons AI kosong');
       }
-      document.getElementById('loadingCard').classList.add('hidden');
+
+      const cleanedText = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+      return JSON.parse(cleanedText);
     }
 
     // =========================================================================
-    // RENDER KARTU LAPORAN GIZI
+    // RENDERING NUTRITION REPORT CARD
     // =========================================================================
     function normalizeHealthScore(rawScore) {
-      const num = Number(rawScore);
-      if (isNaN(num)) return '-';
-      // Jika AI mengembalikan skala 1-100 (misal 60 atau 75), konversi ke skala 1-10
-      const scaled = num > 10 ? Math.round(num / 10) : Math.round(num);
-      return Math.min(10, Math.max(1, scaled));
+      let num = Number(rawScore);
+      if (isNaN(num)) return 5;
+      if (num > 10) {
+        num = Math.round(num / 10);
+      }
+      return Math.min(10, Math.max(1, Math.round(num)));
     }
 
-    function renderAnalysisResult(data, saveToHistory = true) {
-      if (typeof data.skor_kesehatan === 'number') {
-        data.skor_kesehatan = normalizeHealthScore(data.skor_kesehatan);
-      }
-      state.lastAnalysisResult = data;
+    function renderAnalysisResult(data) {
+      state.currentResult = data;
 
-      // Update Profile Tag
-      document.getElementById('resultProfileTag').textContent = `Usia ${state.selectedAge}`;
-
-      // Configure Status Styling (Traffic Light System)
-      const status = (data.status_keamanan || 'BATASI').toUpperCase();
+      const resultSection = document.getElementById('resultSection');
       const statusCard = document.getElementById('resultStatusCard');
       const statusBadge = document.getElementById('statusBadge');
       const scoreBox = document.getElementById('scoreBox');
+      const scoreValueText = document.getElementById('scoreValueText');
+      const productNameText = document.getElementById('productNameText');
+      const summaryText = document.getElementById('summaryText');
+      const resultProfileTag = document.getElementById('resultProfileTag');
 
+      resultProfileTag.textContent = `Usia ${state.ageGroup}`;
+      productNameText.textContent = data.nama_produk_terdeteksi || 'Produk Kemasan Anak';
+      const normalizedScore = normalizeHealthScore(data.skor_kesehatan);
+      scoreValueText.textContent = normalizedScore;
+      summaryText.textContent = data.ringkasan_singkat || '-';
+
+      // Status Theme Styling (Traffic Light System)
+      const status = (data.status_keamanan || 'BATASI').toUpperCase();
       if (status === 'AMAN') {
-        statusCard.className = 'rounded-3xl p-5 shadow-sm border-2 border-emerald-400 bg-white space-y-4';
+        statusCard.className = 'rounded-3xl p-5 shadow-sm border-2 border-emerald-200 bg-white space-y-4';
         statusBadge.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold tracking-wide uppercase bg-emerald-100 text-emerald-800';
-        statusBadge.textContent = '✅ AMAN DIKONSUMSI';
+        statusBadge.innerHTML = '✅ AMAN DIKONSUMSI';
         scoreBox.className = 'shrink-0 w-16 h-16 rounded-2xl flex flex-col items-center justify-center border border-emerald-200 bg-emerald-50 text-emerald-700';
       } else if (status === 'HINDARI') {
-        statusCard.className = 'rounded-3xl p-5 shadow-sm border-2 border-rose-400 bg-white space-y-4';
+        statusCard.className = 'rounded-3xl p-5 shadow-sm border-2 border-rose-200 bg-white space-y-4';
         statusBadge.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold tracking-wide uppercase bg-rose-100 text-rose-800';
-        statusBadge.textContent = '🛑 SEBAIKNYA HINDARI';
+        statusBadge.innerHTML = '⛔ SEBAIKNYA HINDARI';
         scoreBox.className = 'shrink-0 w-16 h-16 rounded-2xl flex flex-col items-center justify-center border border-rose-200 bg-rose-50 text-rose-700';
-      } else if (status === 'FOTO_TIDAK_JELAS') {
-        statusCard.className = 'rounded-3xl p-5 shadow-sm border-2 border-slate-300 bg-white space-y-4';
-        statusBadge.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold tracking-wide uppercase bg-slate-100 text-slate-700';
-        statusBadge.textContent = '📷 FOTO KURANG JELAS';
-        scoreBox.className = 'shrink-0 w-16 h-16 rounded-2xl flex flex-col items-center justify-center border border-slate-200 bg-slate-50 text-slate-500';
       } else {
-        statusCard.className = 'rounded-3xl p-5 shadow-sm border-2 border-amber-400 bg-white space-y-4';
-        statusBadge.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold tracking-wide uppercase bg-amber-100 text-amber-900';
-        statusBadge.textContent = '⚠️ BATASI KONSUMSI';
-        scoreBox.className = 'shrink-0 w-16 h-16 rounded-2xl flex flex-col items-center justify-center border border-amber-200 bg-amber-50 text-amber-800';
+        statusCard.className = 'rounded-3xl p-5 shadow-sm border-2 border-amber-200 bg-white space-y-4';
+        statusBadge.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold tracking-wide uppercase bg-amber-100 text-amber-800';
+        statusBadge.innerHTML = '⚠️ KONSUMSI TERBATAS';
+        scoreBox.className = 'shrink-0 w-16 h-16 rounded-2xl flex flex-col items-center justify-center border border-amber-200 bg-amber-50 text-amber-700';
       }
 
-      document.getElementById('productNameText').textContent = data.nama_produk_terdeteksi || 'Produk Kemasan';
-      document.getElementById('scoreValueText').textContent = status === 'FOTO_TIDAK_JELAS' ? '-' : normalizeHealthScore(data.skor_kesehatan);
-      document.getElementById('summaryText').textContent = data.ringkasan_singkat || '-';
-      document.getElementById('servingAdviceText').textContent = data.saran_penyajian || '-';
-
-      // Render Alergen & Cek Kecocokan dengan Profil Anak
+      // Allergen Box & User Profile Matching
       const allergenBox = document.getElementById('allergenBox');
+      const allergenIcon = document.getElementById('allergenIcon');
+      const allergenTitle = document.getElementById('allergenTitle');
       const allergenTags = document.getElementById('allergenTags');
       const allergenMatchWarning = document.getElementById('allergenMatchWarning');
-      const detectedAllergens = Array.isArray(data.info_alergen) ? data.info_alergen : [];
 
+      const allergens = Array.isArray(data.info_alergen) ? data.info_alergen : [];
       allergenTags.innerHTML = '';
-      let hasUserAllergyConflict = false;
 
-      if (detectedAllergens.length === 0) {
-        allergenBox.className = 'rounded-2xl p-3.5 border border-slate-200 bg-slate-50/70';
-        document.getElementById('allergenIcon').textContent = '🛡️';
-        document.getElementById('allergenTitle').className = 'text-xs font-extrabold uppercase tracking-wider text-slate-700';
-        allergenTags.innerHTML = '<span class="text-xs text-slate-500">Tidak terdeteksi alergen utama pada komposisi.</span>';
+      let hasUserAllergyMatch = false;
+      if (allergens.length > 0 && state.allergies.length > 0) {
+        const lowerUserAllergies = state.allergies.map(a => a.toLowerCase());
+        hasUserAllergyMatch = allergens.some(item =>
+          lowerUserAllergies.some(ua => item.toLowerCase().includes(ua))
+        );
+      }
+
+      if (hasUserAllergyMatch) {
+        allergenBox.className = 'rounded-2xl p-3.5 border-2 border-rose-300 bg-rose-50/90';
+        allergenIcon.textContent = '🚨';
+        allergenTitle.className = 'text-xs font-extrabold uppercase tracking-wider text-rose-800';
+        allergenTitle.textContent = 'Peringatan Alergen Anak!';
+        allergenMatchWarning.classList.remove('hidden');
+      } else if (allergens.length > 0) {
+        allergenBox.className = 'rounded-2xl p-3.5 border border-amber-200 bg-amber-50/70';
+        allergenIcon.textContent = '⚠️';
+        allergenTitle.className = 'text-xs font-extrabold uppercase tracking-wider text-amber-900';
+        allergenTitle.textContent = 'Potensi Alergen Terdeteksi';
         allergenMatchWarning.classList.add('hidden');
       } else {
-        detectedAllergens.forEach(item => {
-          const isConflict = state.selectedAllergies.some(userAllergy =>
-            item.toLowerCase().includes(userAllergy.toLowerCase())
-          );
-          if (isConflict) hasUserAllergyConflict = true;
-
-          const badge = document.createElement('span');
-          badge.className = isConflict
-            ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-600 text-white shadow-sm'
-            : 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-100 text-amber-900 border border-amber-200';
-          badge.textContent = isConflict ? `⚠️ ${item} (Alergi Anak)` : item;
-          allergenTags.appendChild(badge);
-        });
-
-        if (hasUserAllergyConflict) {
-          allergenBox.className = 'rounded-2xl p-3.5 border-2 border-rose-400 bg-rose-50';
-          document.getElementById('allergenIcon').textContent = '🚨';
-          document.getElementById('allergenTitle').className = 'text-xs font-extrabold uppercase tracking-wider text-rose-800';
-          allergenMatchWarning.classList.remove('hidden');
-        } else {
-          allergenBox.className = 'rounded-2xl p-3.5 border border-amber-200 bg-amber-50/60';
-          document.getElementById('allergenIcon').textContent = '⚠️';
-          document.getElementById('allergenTitle').className = 'text-xs font-extrabold uppercase tracking-wider text-amber-900';
-          allergenMatchWarning.classList.add('hidden');
-        }
+        allergenBox.className = 'rounded-2xl p-3.5 border border-slate-200 bg-slate-50';
+        allergenIcon.textContent = '🛡️';
+        allergenTitle.className = 'text-xs font-extrabold uppercase tracking-wider text-slate-700';
+        allergenTitle.textContent = 'Informasi Alergen';
+        allergenMatchWarning.classList.add('hidden');
       }
 
-      // Render Bahan Perlu Diwaspadai
+      if (allergens.length === 0) {
+        allergenTags.innerHTML = '<span class="text-xs text-slate-500">Tidak terdeteksi alergen utama pada komposisi.</span>';
+      } else {
+        allergens.forEach(item => {
+          const isMatch = state.allergies.some(ua => item.toLowerCase().includes(ua.toLowerCase()));
+          const span = document.createElement('span');
+          span.className = isMatch
+            ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-600 text-white'
+            : 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700';
+          span.textContent = item;
+          allergenTags.appendChild(span);
+        });
+      }
+
+      // Watch Ingredients List
       const watchList = document.getElementById('watchIngredientsList');
-      watchList.innerHTML = '';
       const watchItems = Array.isArray(data.bahan_perlu_diwaspadai) ? data.bahan_perlu_diwaspadai : [];
+      watchList.innerHTML = '';
 
       if (watchItems.length === 0) {
-        watchList.innerHTML = '<div class="text-xs text-slate-500 bg-slate-50 px-3 py-2.5 rounded-xl border border-slate-100">Tidak ditemukan bahan tambahan berisiko tinggi.</div>';
+        watchList.innerHTML = `
+          <div class="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-100 text-xs text-emerald-800 font-medium">
+            Tidak ditemukan bahan tambahan sintetis atau kadar gula/garam berlebih yang mengkhawatirkan.
+          </div>
+        `;
       } else {
         watchItems.forEach(item => {
-          const div = document.createElement('div');
-          div.className = 'p-3 rounded-2xl bg-amber-50/70 border border-amber-200/80';
-          div.innerHTML = `
-            <p class="text-xs font-bold text-amber-950">• ${escapeHtml(item.nama_bahan)}</p>
+          const card = document.createElement('div');
+          card.className = 'p-3 rounded-2xl bg-rose-50/60 border border-rose-100';
+          card.innerHTML = `
+            <p class="text-xs font-bold text-rose-900">${escapeHtml(item.nama_bahan)}</p>
             <p class="text-xs text-slate-700 mt-0.5 leading-relaxed">${escapeHtml(item.alasan)}</p>
           `;
-          watchList.appendChild(div);
+          watchList.appendChild(card);
         });
       }
 
-      // Render Poin Positif
+      // Positive Points List
       const positiveList = document.getElementById('positivePointsList');
+      const positiveItems = Array.isArray(data.poin_positif) ? data.poin_positif : [];
       positiveList.innerHTML = '';
-      const positives = Array.isArray(data.poin_positif) ? data.poin_positif : [];
 
-      if (positives.length === 0) {
-        positiveList.innerHTML = '<li class="text-xs text-slate-500 italic">Tidak ada catatan nilai gizi unggulan.</li>';
+      if (positiveItems.length === 0) {
+        positiveList.innerHTML = '<li class="text-xs text-slate-500 italic">Tidak ada keunggulan nutrisi yang menonjol.</li>';
       } else {
-        positives.forEach(point => {
+        positiveItems.forEach(point => {
           const li = document.createElement('li');
-          li.className = 'text-xs text-slate-700 flex items-start gap-2 bg-emerald-50/60 border border-emerald-100 px-3 py-2 rounded-xl';
-          li.innerHTML = `<span class="text-emerald-600 font-bold shrink-0">✓</span><span>${escapeHtml(point)}</span>`;
+          li.className = 'flex items-start gap-2 text-xs text-slate-700 bg-emerald-50/50 px-3 py-2 rounded-xl border border-emerald-100/80';
+          li.innerHTML = `<span class="text-emerald-600 font-bold mt-0.5">✓</span><span>${escapeHtml(point)}</span>`;
           positiveList.appendChild(li);
         });
       }
 
-      // Render Poin Negatif
+      // Negative Points List
       const negativeList = document.getElementById('negativePointsList');
+      const negativeItems = Array.isArray(data.poin_negatif) ? data.poin_negatif : [];
       negativeList.innerHTML = '';
-      const negatives = Array.isArray(data.poin_negatif) ? data.poin_negatif : [];
 
-      if (negatives.length === 0) {
-        negativeList.innerHTML = '<li class="text-xs text-slate-500 italic bg-slate-50 px-3 py-2 rounded-xl">Tidak ada poin negatif signifikan.</li>';
+      if (negativeItems.length === 0) {
+        negativeList.innerHTML = '<li class="text-xs text-slate-500 italic">Tidak ada poin negatif signifikan yang ditemukan.</li>';
       } else {
-        negatives.forEach(point => {
+        negativeItems.forEach(point => {
           const li = document.createElement('li');
-          li.className = 'text-xs text-rose-900 flex items-start gap-2 bg-rose-50/70 border border-rose-100 px-3 py-2 rounded-xl';
-          li.innerHTML = `<span class="text-rose-600 font-bold shrink-0">✕</span><span>${escapeHtml(point)}</span>`;
+          li.className = 'flex items-start gap-2 text-xs text-slate-700 bg-rose-50/50 px-3 py-2 rounded-xl border border-rose-100/80';
+          li.innerHTML = `<span class="text-rose-600 font-bold mt-0.5">✕</span><span>${escapeHtml(point)}</span>`;
           negativeList.appendChild(li);
         });
       }
 
-      // Show Result Section
-      const resultSection = document.getElementById('resultSection');
+      // Serving Advice
+      document.getElementById('servingAdviceText').textContent =
+        data.saran_penyajian || 'Sajikan dalam porsi wajar dan imbangi dengan air putih serta makanan bergizi seimbang.';
+
+      // Show & Scroll smoothly
       resultSection.classList.remove('hidden');
       resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-
-      // Save to LocalStorage History
-      if (saveToHistory && status !== 'FOTO_TIDAK_JELAS') {
-        addHistoryItem(data);
-      }
     }
 
     // =========================================================================
-    // RIWAYAT PINDAI (LOCALSTORAGE)
+    // LOADING SEQUENCE ANIMATION
+    // =========================================================================
+    let loadingInterval = null;
+
+    function showLoadingSequence() {
+      const loadingCard = document.getElementById('loadingCard');
+      const resultSection = document.getElementById('resultSection');
+      const stepTitle = document.getElementById('loadingStepTitle');
+      const stepDesc = document.getElementById('loadingStepDesc');
+      const progressBar = document.getElementById('loadingProgressBar');
+
+      resultSection.classList.add('hidden');
+      loadingCard.classList.remove('hidden');
+      loadingCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+      const steps = [
+        { title: 'Membaca tulisan komposisi...', desc: 'Mengekstrak daftar bahan & nilai gizi dari foto', progress: '32%' },
+        { title: 'Mengecek kadar gula & natrium...', desc: `Membandingkan dengan batas harian anak usia ${state.ageGroup}`, progress: '68%' },
+        { title: 'Menyusun rekomendasi ahli gizi...', desc: 'Memeriksa bahan tambahan pangan & potensi alergen', progress: '90%' }
+      ];
+
+      let idx = 0;
+      stepTitle.textContent = steps[0].title;
+      stepDesc.textContent = steps[0].desc;
+      progressBar.style.width = steps[0].progress;
+
+      clearInterval(loadingInterval);
+      loadingInterval = setInterval(() => {
+        idx = (idx + 1) % steps.length;
+        stepTitle.textContent = steps[idx].title;
+        stepDesc.textContent = steps[idx].desc;
+        progressBar.style.width = steps[idx].progress;
+      }, 1500);
+    }
+
+    function hideLoadingSequence() {
+      clearInterval(loadingInterval);
+      document.getElementById('loadingCard').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // HISTORY MANAGEMENT (LOCALSTORAGE)
     // =========================================================================
     function loadHistoryFromStorage() {
       try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        state.history = saved ? JSON.parse(saved) : [];
+        const raw = localStorage.getItem(STORAGE_KEY);
+        state.history = raw ? JSON.parse(raw) : [];
       } catch (e) {
         state.history = [];
       }
       updateHistoryBadge();
     }
 
-    function addHistoryItem(analysisData) {
+    function saveResultToHistory(resultData) {
       const entry = {
         id: Date.now(),
         timestamp: new Date().toLocaleDateString('id-ID', {
@@ -970,19 +1015,19 @@ Gunakan bahasa Indonesia yang hangat, mudah dipahami orang tua, tanpa menakut-na
           hour: '2-digit',
           minute: '2-digit'
         }),
-        ageGroup: state.selectedAge,
-        data: analysisData
+        ageGroup: state.ageGroup,
+        data: resultData
       };
 
       state.history.unshift(entry);
-      if (state.history.length > 20) {
-        state.history = state.history.slice(0, 20);
+      if (state.history.length > 25) {
+        state.history = state.history.slice(0, 25);
       }
 
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state.history));
       } catch (e) {
-        console.warn('Gagal menyimpan riwayat ke localStorage:', e);
+        console.warn('LocalStorage penuh:', e);
       }
       updateHistoryBadge();
     }
@@ -1008,24 +1053,25 @@ Gunakan bahasa Indonesia yang hangat, mudah dipahami orang tua, tanpa menakut-na
       clearBtn.classList.remove('hidden');
 
       state.history.forEach(item => {
-        const status = (item.data.status_keamanan || 'BATASI').toUpperCase();
+        const d = item.data;
+        const status = (d.status_keamanan || 'BATASI').toUpperCase();
         let badgeStyle = 'bg-amber-100 text-amber-800';
-        let badgeLabel = 'BATASI';
+        let badgeLabel = '⚠️ BATASI';
 
         if (status === 'AMAN') {
           badgeStyle = 'bg-emerald-100 text-emerald-800';
-          badgeLabel = 'AMAN';
+          badgeLabel = '✅ AMAN';
         } else if (status === 'HINDARI') {
           badgeStyle = 'bg-rose-100 text-rose-800';
-          badgeLabel = 'HINDARI';
+          badgeLabel = '⛔ HINDARI';
         }
 
         const card = document.createElement('div');
         card.className = 'bg-white rounded-2xl p-3.5 border border-cream-200 shadow-sm hover:border-sage-400 transition cursor-pointer flex items-center justify-between gap-3';
         card.onclick = () => {
-          state.selectedAge = item.ageGroup;
+          state.ageGroup = item.ageGroup || state.ageGroup;
           switchTab('scan');
-          renderAnalysisResult(item.data, false);
+          renderAnalysisResult(d);
         };
 
         card.innerHTML = `
@@ -1034,12 +1080,12 @@ Gunakan bahasa Indonesia yang hangat, mudah dipahami orang tua, tanpa menakut-na
               <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${badgeStyle}">${badgeLabel}</span>
               <span class="text-[11px] text-slate-400">${escapeHtml(item.timestamp)} • ${escapeHtml(item.ageGroup)}</span>
             </div>
-            <h4 class="text-xs font-bold text-slate-800 truncate">${escapeHtml(item.data.nama_produk_terdeteksi || 'Produk Kemasan')}</h4>
-            <p class="text-[11px] text-slate-500 truncate mt-0.5">${escapeHtml(item.data.ringkasan_singkat || '')}</p>
+            <h4 class="text-sm font-bold text-slate-800 truncate">${escapeHtml(d.nama_produk_terdeteksi || 'Snack Anak')}</h4>
+            <p class="text-xs text-slate-500 truncate mt-0.5">${escapeHtml(d.ringkasan_singkat || '')}</p>
           </div>
           <div class="shrink-0 w-11 h-11 rounded-xl bg-slate-50 border border-slate-200 flex flex-col items-center justify-center">
-            <span class="text-sm font-black text-slate-800">${normalizeHealthScore(item.data.skor_kesehatan)}</span>
-            <span class="text-[9px] text-slate-400 font-bold">/10</span>
+            <span class="text-sm font-black text-slate-800">${normalizeHealthScore(d.skor_kesehatan)}</span>
+            <span class="text-[9px] font-bold text-slate-400">/10</span>
           </div>
         `;
 
@@ -1052,23 +1098,18 @@ Gunakan bahasa Indonesia yang hangat, mudah dipahami orang tua, tanpa menakut-na
       localStorage.removeItem(STORAGE_KEY);
       updateHistoryBadge();
       renderHistoryList();
-      showToast('Semua riwayat pindai berhasil dihapus.');
+      showToast('Semua riwayat pemindaian berhasil dihapus.', 'info');
     }
 
     // =========================================================================
-    // UTILITAS UI (CLIPBOARD & TOAST)
+    // COPY REPORT SUMMARY & UTILITIES
     // =========================================================================
     function copyReportSummary() {
-      if (!state.lastAnalysisResult) return;
-      const d = state.lastAnalysisResult;
-      const negText = Array.isArray(d.poin_negatif) && d.poin_negatif.length > 0
-        ? `\nPoin Negatif: ${d.poin_negatif.join('; ')}`
-        : '';
-      const text = `CekJajan Anak (${state.selectedAge})\nProduk: ${d.nama_produk_terdeteksi}\nStatus: ${d.status_keamanan} (Skor ${d.skor_kesehatan}/10)\nKesimpulan: ${d.ringkasan_singkat}${negText}\nSaran: ${d.saran_penyajian}`;
-      copyTextToClipboard(text, 'Ringkasan laporan gizi berhasil disalin!');
-    }
+      if (!state.currentResult) return;
+      const r = state.currentResult;
+      const negatifText = r.poin_negatif?.length ? `\nPoin Negatif: ${r.poin_negatif.join('; ')}` : '';
+      const text = `🍎 *Hasil CekJajan Anak (${state.ageGroup})*\nProduk: ${r.nama_produk_terdeteksi}\nStatus: ${r.status_keamanan} (Skor ${normalizeHealthScore(r.skor_kesehatan)}/10)\nKesimpulan: ${r.ringkasan_singkat}${negatifText}\nSaran: ${r.saran_penyajian}`;
 
-    function copyTextToClipboard(text, successMsg) {
       const textarea = document.createElement('textarea');
       textarea.value = text;
       textarea.style.position = 'fixed';
@@ -1077,24 +1118,33 @@ Gunakan bahasa Indonesia yang hangat, mudah dipahami orang tua, tanpa menakut-na
       textarea.select();
       try {
         document.execCommand('copy');
-        showToast(successMsg);
+        showToast('Ringkasan hasil berhasil disalin!', 'success');
       } catch (err) {
-        showToast('Gagal menyalin teks.');
+        showToast('Gagal menyalin teks.', 'error');
       }
       document.body.removeChild(textarea);
     }
 
     let toastTimeout = null;
-    function showToast(message) {
+    function showToast(message, type = 'info') {
       const banner = document.getElementById('toastBanner');
-      document.getElementById('toastMessage').textContent = message;
-      banner.classList.remove('hidden');
-      banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      const msgEl = document.getElementById('toastMessage');
 
-      if (toastTimeout) clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => {
-        hideToast();
-      }, 6000);
+      msgEl.textContent = message;
+      banner.classList.remove('hidden');
+
+      if (type === 'error') {
+        banner.className = 'mx-4 mt-3 px-4 py-3 rounded-2xl bg-rose-700 text-white text-xs font-medium shadow-lg flex items-center justify-between gap-2';
+        banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } else if (type === 'success') {
+        banner.className = 'mx-4 mt-3 px-4 py-3 rounded-2xl bg-emerald-700 text-white text-xs font-medium shadow-lg flex items-center justify-between gap-2';
+      } else {
+        banner.className = 'mx-4 mt-3 px-4 py-3 rounded-2xl bg-slate-800 text-white text-xs font-medium shadow-lg flex items-center justify-between gap-2';
+      }
+
+      clearTimeout(toastTimeout);
+      const duration = type === 'error' ? 7000 : 3500;
+      toastTimeout = setTimeout(() => hideToast(), duration);
     }
 
     function hideToast() {
@@ -1102,8 +1152,8 @@ Gunakan bahasa Indonesia yang hangat, mudah dipahami orang tua, tanpa menakut-na
     }
 
     function escapeHtml(str) {
-      if (typeof str !== 'string') return '';
-      return str
+      if (str === null || str === undefined) return '';
+      return String(str)
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
