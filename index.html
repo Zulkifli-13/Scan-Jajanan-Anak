@@ -72,6 +72,7 @@
     <!-- Top App Header (Sticky / Freeze saat scroll) -->
     <header class="sticky top-0 z-30 bg-gradient-to-br from-sage-600 via-sage-500 to-teal-600 text-white px-4 pt-5 pb-4 rounded-b-3xl shadow-lg">
       <div class="flex items-center justify-between gap-2">
+        <!-- Identitas Brand Kiri -->
         <div class="flex items-center gap-2.5 min-w-0">
           <!-- Logo Kustom Line-Art Cek Jajan -->
           <div class="w-11 h-11 shrink-0 rounded-2xl bg-[#163D24] shadow-md flex items-center justify-center p-1.5 border border-emerald-300/30">
@@ -94,21 +95,31 @@
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
               <h1 class="text-base font-extrabold tracking-tight leading-none truncate">Cek Jajan</h1>
-              <span class="shrink-0 text-[9px] font-extrabold tracking-wider bg-amber-300 text-amber-950 px-1.5 py-0.5 rounded-full">V.1.1</span>
+              <span class="px-1.5 py-0.5 rounded-md bg-white/20 text-[9px] font-extrabold tracking-wide shrink-0">V.1.1</span>
             </div>
-            <p class="text-[11px] text-emerald-50/90 mt-1 truncate">Kenali makananmu sebelum dimakan</p>
+            <p class="text-[11px] text-emerald-50/90 truncate mt-1">Kenali makananmu sebelum dimakan</p>
           </div>
         </div>
 
-        <!-- Tombol Pengaturan API Key & Install App -->
+        <!-- Tombol Support QRIS, Install App & API Key (Flat Vector Icons) -->
         <div class="flex items-center gap-1.5 shrink-0">
-          <button id="btnInstallPwa" type="button" onclick="triggerInstallApp()" class="px-2.5 py-2 rounded-xl bg-white text-sage-700 hover:bg-emerald-50 border border-white text-[11px] font-extrabold flex items-center gap-1 shadow-sm transition active:scale-95" title="Pasang Aplikasi ke Layar Utama HP">
-            <span>📲</span>
-            <span class="hidden sm:inline">Install</span>
+          <button id="supportHeaderBtn" type="button" class="w-9 h-9 rounded-xl bg-sky-100 text-sky-800 hover:bg-sky-200 border border-sky-200 flex items-center justify-center shadow-sm transition active:scale-95" title="Support Developer (QRIS)" aria-label="Support Developer">
+            <!-- Flat Gift / Support Icon -->
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+              <path d="M20 7h-2.18A3 3 0 0 0 15 3a2.99 2.99 0 0 0-3 2.09A2.99 2.99 0 0 0 9 3a3 3 0 0 0-2.82 4H4a2 2 0 0 0-2 2v2a1 1 0 0 0 1 1h1v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7h1a1 1 0 0 0 1-1V9a2 2 0 0 0-2-2Zm-5-2a1 1 0 1 1 0 2h-2V6a1 1 0 0 1 1-1h1ZM8 6a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1v1H9a1 1 0 0 1-1-1Zm3 13H6v-7h5v7Zm7 0h-5v-7h5v7Z"/>
+            </svg>
           </button>
-          <button id="btnOpenApiModal" type="button" onclick="toggleApiKeyModal(true)" class="px-2.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-[11px] font-bold flex items-center gap-1 transition active:scale-95" title="Atur Gemini API Key">
-            <span>🔑</span>
-            <span id="apiKeyStatusText">Set Key</span>
+          <button id="btnInstallPwa" type="button" onclick="triggerInstallApp()" class="w-9 h-9 rounded-xl bg-white text-sage-700 hover:bg-emerald-50 border border-white flex items-center justify-center shadow-sm transition active:scale-95" title="Pasang Aplikasi ke Layar Utama HP" aria-label="Install Aplikasi">
+            <!-- Flat Download / Install App Icon -->
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 3a1 1 0 0 1 1 1v8.59l2.3-2.3a1 1 0 1 1 1.4 1.42l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.42l2.3 2.3V4a1 1 0 0 1 1-1ZM5 18a1 1 0 0 1 1-1h12a1 1 0 1 1 0 2H6a1 1 0 0 1-1-1Z"/>
+            </svg>
+          </button>
+          <button id="btnOpenApiModal" type="button" onclick="toggleApiKeyModal(true)" class="w-9 h-9 rounded-xl bg-rose-500 text-white hover:bg-rose-600 border border-rose-300 flex items-center justify-center shadow-sm transition active:scale-95" title="Gemini API Key Belum Diisi / Tidak Valid" aria-label="Atur Gemini API Key">
+            <!-- Flat Key Icon -->
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+              <path d="M14.5 3a6.5 6.5 0 0 0-6.18 8.51L3.3 16.54a1 1 0 0 0-.3.7V20a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1h1a1 1 0 0 0 1-1v-1h1.26a1 1 0 0 0 .7-.29l.53-.53A6.5 6.5 0 1 0 14.5 3Zm1.5 7a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z"/>
+            </svg>
           </button>
         </div>
       </div>
@@ -232,6 +243,52 @@
 
         <button type="button" onclick="toggleInstallGuideModal(false)" class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
           Mengerti
+        </button>
+      </div>
+    </div>
+
+    <!-- Modal Support Developer (QRIS) -->
+    <div id="supportModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl border border-slate-200 space-y-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center text-lg">🎁</span>
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-800">Support Developer</h3>
+              <p class="text-[11px] text-sage-600 font-semibold">Jazakumullahu Khairan</p>
+            </div>
+          </div>
+          <button id="closeSupportTopBtn" type="button" class="text-slate-400 hover:text-slate-700 font-bold text-sm px-2 py-1">✕</button>
+        </div>
+
+        <!-- Bingkai Kode QRIS -->
+        <div class="p-4 rounded-3xl bg-gradient-to-b from-cream-50 to-sage-50/60 border-2 border-sage-200/80 flex flex-col items-center justify-center text-center space-y-2.5 shadow-inner">
+          <span class="px-3 py-0.5 rounded-full bg-sage-600 text-white text-[10px] font-extrabold tracking-wider uppercase">
+            Scan QRIS
+          </span>
+          <div class="w-52 h-52 rounded-2xl bg-white p-2.5 border border-slate-200 shadow-sm flex items-center justify-center overflow-hidden">
+            <img id="qrisImage" src="./qris.png" alt="Kode QRIS Support Developer" class="w-full h-full object-contain rounded-xl" />
+            <div id="qrisFallbackNotice" class="hidden p-3 text-center space-y-1.5">
+              <span class="text-2xl block">🖼️</span>
+              <p class="text-[11px] font-bold text-slate-700">Gambar QRIS belum tersedia</p>
+              <p class="text-[10px] text-slate-500 leading-relaxed">
+                Unggah file <code>qris.png</code> atau <code>qris.jpg</code> sejajar dengan <code>index.html</code>.
+              </p>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-500 font-medium">Mendukung semua e-Wallet & Mobile Banking</p>
+        </div>
+
+        <!-- Kotak Ucapan & Doa -->
+        <div class="p-3.5 rounded-2xl bg-amber-50/80 border border-amber-200/80 text-center space-y-1">
+          <p class="text-xs font-extrabold text-amber-900">Terima kasih atas dukunganmu! 🙏</p>
+          <p class="text-[11px] text-amber-800/90 leading-relaxed">
+            Semoga Allah membalas kebaikanmu dengan kesehatan, keberkahan rezeki, dan kemudahan dalam menjaga gizi keluarga.
+          </p>
+        </div>
+
+        <button id="closeSupportModalBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs font-bold shadow-sm transition">
+          Tutup
         </button>
       </div>
     </div>
@@ -615,16 +672,15 @@
 
     function updateApiKeyBadge() {
       const key = getActiveApiKey();
-      const statusText = document.getElementById('apiKeyStatusText');
       const btn = document.getElementById('btnOpenApiModal');
-      if (!statusText || !btn) return;
+      if (!btn) return;
 
       if (key) {
-        statusText.textContent = 'Key Aktif';
-        btn.className = 'px-2.5 py-2 rounded-xl bg-emerald-900/30 hover:bg-emerald-900/40 border border-emerald-200/40 text-[11px] font-bold flex items-center gap-1 transition active:scale-95';
+        btn.title = 'Gemini API Key Aktif (Klik untuk ubah)';
+        btn.className = 'w-9 h-9 rounded-xl bg-emerald-400 text-emerald-950 hover:bg-emerald-300 border border-emerald-200 flex items-center justify-center shadow-sm transition active:scale-95';
       } else {
-        statusText.textContent = 'Set Key';
-        btn.className = 'px-2.5 py-2 rounded-xl bg-amber-400 text-amber-950 hover:bg-amber-300 border border-amber-200 text-[11px] font-extrabold flex items-center gap-1 shadow-sm transition active:scale-95';
+        btn.title = 'Gemini API Key Belum Diisi / Gagal (Klik untuk atur)';
+        btn.className = 'w-9 h-9 rounded-xl bg-rose-500 text-white hover:bg-rose-600 border border-rose-300 flex items-center justify-center shadow-sm transition active:scale-95';
       }
     }
 
@@ -716,6 +772,8 @@
         toggleApiKeyModal(false);
         showToast('✅ API Key aktif & berhasil disimpan!');
       } catch (err) {
+        localStorage.removeItem(API_KEY_STORAGE);
+        updateApiKeyBadge();
         setApiKeyInlineError(err.message || 'API Key tidak valid atau gagal terhubung.');
         input.focus();
       } finally {
@@ -1598,11 +1656,62 @@ Jika foto berupa label komposisi, baca daftar bahan dan nilai gizi. Jika foto be
         .replace(/'/g, '&#039;');
     }
 
+    // =========================================================================
+    // 9. MODAL SUPPORT DEVELOPER (QRIS) & FALLBACK GAMBAR
+    // =========================================================================
+    function setupSupportQrisModal() {
+      const supportModal = document.getElementById('supportModal');
+      const supportHeaderBtn = document.getElementById('supportHeaderBtn');
+      const closeSupportTopBtn = document.getElementById('closeSupportTopBtn');
+      const closeSupportModalBtn = document.getElementById('closeSupportModalBtn');
+      const qrisImg = document.getElementById('qrisImage');
+      const qrisFallback = document.getElementById('qrisFallbackNotice');
+
+      function openSupportModal() {
+        if (!supportModal) return;
+        supportModal.classList.remove('hidden');
+      }
+
+      function closeSupportModal() {
+        if (!supportModal) return;
+        supportModal.classList.add('hidden');
+      }
+
+      if (supportHeaderBtn) supportHeaderBtn.addEventListener('click', openSupportModal);
+      if (closeSupportTopBtn) closeSupportTopBtn.addEventListener('click', closeSupportModal);
+      if (closeSupportModalBtn) closeSupportModalBtn.addEventListener('click', closeSupportModal);
+
+      if (supportModal) {
+        supportModal.addEventListener('click', (e) => {
+          if (e.target === supportModal) closeSupportModal();
+        });
+      }
+
+      let triedJpg = false;
+      if (qrisImg) {
+        qrisImg.addEventListener('load', () => {
+          qrisImg.classList.remove('hidden');
+          if (qrisFallback) qrisFallback.classList.add('hidden');
+        });
+
+        qrisImg.addEventListener('error', () => {
+          if (!triedJpg) {
+            triedJpg = true;
+            qrisImg.src = './qris.jpg';
+          } else {
+            qrisImg.classList.add('hidden');
+            if (qrisFallback) qrisFallback.classList.remove('hidden');
+          }
+        });
+      }
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
       updateApiKeyBadge();
       updateInstallButtonVisibility();
       setupProfileSelectors();
       setupImageUploader();
+      setupSupportQrisModal();
       renderHistoryList();
 
       const tabScan = document.getElementById('tabScan');
