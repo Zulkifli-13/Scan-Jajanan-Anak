@@ -293,6 +293,49 @@
       </div>
     </div>
 
+    <!-- Modal Scan Barcode Kamera -->
+    <div id="barcodeScannerModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl border border-slate-200 space-y-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-2xl bg-sage-100 text-sage-700 flex items-center justify-center text-lg">📷</span>
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-800">Scan Barcode Kemasan</h3>
+              <p class="text-[11px] text-slate-500">Arahkan kamera ke garis barcode produk</p>
+            </div>
+          </div>
+          <button type="button" onclick="closeBarcodeScannerModal()" class="text-slate-400 hover:text-slate-700 font-bold text-sm px-2 py-1">✕</button>
+        </div>
+
+        <!-- Area Live Camera Preview -->
+        <div id="liveBarcodeCameraBox" class="relative w-full aspect-[4/3] rounded-2xl bg-slate-900 overflow-hidden flex items-center justify-center border border-slate-300">
+          <video id="barcodeVideoPreview" class="w-full h-full object-cover" autoplay playsinline muted></video>
+          <div class="pointer-events-none absolute inset-x-8 top-1/2 -translate-y-1/2 h-24 border-2 border-emerald-400 rounded-xl shadow-[0_0_0_9999px_rgba(15,23,42,0.45)] flex items-center justify-center">
+            <div class="w-full h-0.5 bg-rose-500 shadow-[0_0_8px_#f43f5e]"></div>
+          </div>
+          <span id="barcodeCameraStatusText" class="absolute bottom-2.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-black/70 text-white text-[10px] font-semibold whitespace-nowrap">
+            Mendeteksi barcode...
+          </span>
+        </div>
+
+        <!-- Cadangan Jika Browser Tidak Mendukung Live BarcodeDetector -->
+        <div id="barcodeFallbackBox" class="hidden p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-center space-y-2.5">
+          <p class="text-xs font-bold text-amber-900">Mode Foto Barcode</p>
+          <p class="text-[11px] text-amber-800 leading-relaxed">
+            Browser ini tidak mendukung pemindai live otomatis. Ambil foto bagian barcode kemasan, maka AI akan membaca angkanya otomatis.
+          </p>
+          <input type="file" id="barcodePhotoFallbackInput" accept="image/*" capture="environment" class="hidden" />
+          <button type="button" onclick="document.getElementById('barcodePhotoFallbackInput').click()" class="w-full py-2.5 px-4 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs font-bold shadow-sm transition">
+            📸 Ambil Foto Barcode
+          </button>
+        </div>
+
+        <button type="button" onclick="closeBarcodeScannerModal()" class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+          Tutup
+        </button>
+      </div>
+    </div>
+
     <!-- Toast Notification Banner -->
     <div id="toastBanner" class="hidden mx-4 mt-3 px-4 py-3 rounded-2xl bg-slate-800 text-white text-xs font-medium shadow-lg flex items-center justify-between gap-2 transition-all">
       <span id="toastMessage">Pesan notifikasi</span>
@@ -405,11 +448,8 @@
       <!-- 2. Scan / Upload Foto Komposisi atau Makanan -->
       <section class="bg-white rounded-3xl p-4 shadow-sm border border-cream-200 space-y-3.5">
         <div class="flex items-center gap-2">
-          <span class="w-7 h-7 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-sm">📷</span>
-          <div>
-            <h2 class="text-sm font-bold text-slate-800">Foto Kemasan atau Makanan Langsung</h2>
-            <p class="text-[11px] text-slate-500">Bisa foto label komposisi maupun foto jajanan/makanan langsung</p>
-          </div>
+          <span class="w-7 h-7 shrink-0 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-sm">📷</span>
+          <h2 class="text-[13px] sm:text-sm font-bold text-slate-800 leading-snug">Foto Kemasan atau Makanan Langsung</h2>
         </div>
 
         <!-- Input Nama Produk (Opsional) -->
@@ -424,6 +464,32 @@
             class="w-full px-3.5 py-2.5 rounded-2xl text-xs font-medium text-slate-800 bg-slate-50 border border-slate-200 focus:outline-none focus:border-sage-500 focus:bg-white transition placeholder:text-slate-400"
           />
           <p class="text-[10px] text-slate-400 mt-1">Membantu AI mengenali jenis makanan atau merek kemasan secara lebih akurat.</p>
+        </div>
+
+        <!-- Input Barcode Kemasan + Tombol Scan Kamera (Opsional) -->
+        <div>
+          <label for="barcodeInput" class="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+            Kode Barcode Kemasan (Opsional)
+          </label>
+          <div class="flex items-center gap-2">
+            <input
+              type="text"
+              id="barcodeInput"
+              inputmode="numeric"
+              placeholder="Contoh: 8992761139018"
+              class="flex-1 min-w-0 px-3.5 py-2.5 rounded-2xl text-xs font-mono font-medium text-slate-800 bg-slate-50 border border-slate-200 focus:outline-none focus:border-sage-500 focus:bg-white transition placeholder:text-slate-400"
+            />
+            <button
+              type="button"
+              onclick="openBarcodeScannerModal()"
+              class="shrink-0 py-2.5 px-3.5 rounded-2xl bg-sage-100 hover:bg-sage-200 text-sage-800 border border-sage-300 text-xs font-bold shadow-sm transition flex items-center gap-1.5 active:scale-95"
+              title="Scan Barcode dengan Kamera"
+            >
+              <span>📷</span>
+              <span>Scan</span>
+            </button>
+          </div>
+          <p class="text-[10px] text-slate-400 mt-1">Scan atau ketik nomor barcode</p>
         </div>
 
         <!-- Hidden File Inputs untuk Mode Scan Kamera & Upload Galeri -->
@@ -530,6 +596,9 @@
             </span>
             <span id="resultAllergyTag" class="inline-flex items-center text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200/80 px-2.5 py-0.5 rounded-full">
               Alergi : Tidak ada
+            </span>
+            <span id="resultOffTag" class="hidden inline-flex items-center text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80 px-2.5 py-0.5 rounded-full">
+              🌐 Referensi Open Food Facts Aktif
             </span>
           </div>
         </div>
@@ -1093,6 +1162,194 @@
     }
 
     // =========================================================================
+    // 4B. PEMINDAI BARCODE KAMERA & INTEGRASI OPEN FOOD FACTS API
+    // =========================================================================
+    let barcodeStream = null;
+    let barcodeScanInterval = null;
+
+    async function openBarcodeScannerModal() {
+      const modal = document.getElementById('barcodeScannerModal');
+      const liveBox = document.getElementById('liveBarcodeCameraBox');
+      const fallbackBox = document.getElementById('barcodeFallbackBox');
+      const videoEl = document.getElementById('barcodeVideoPreview');
+      const statusText = document.getElementById('barcodeCameraStatusText');
+      if (!modal) return;
+
+      modal.classList.remove('hidden');
+
+      if ('BarcodeDetector' in window && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        if (liveBox) liveBox.classList.remove('hidden');
+        if (fallbackBox) fallbackBox.classList.add('hidden');
+        if (statusText) statusText.textContent = 'Membuka kamera...';
+
+        try {
+          barcodeStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: 'environment' } },
+            audio: false
+          });
+          if (videoEl) {
+            videoEl.srcObject = barcodeStream;
+            await videoEl.play();
+          }
+          if (statusText) statusText.textContent = 'Arahkan garis merah ke barcode...';
+
+          const detector = new BarcodeDetector({
+            formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39']
+          });
+
+          clearInterval(barcodeScanInterval);
+          barcodeScanInterval = setInterval(async () => {
+            if (!videoEl || videoEl.readyState < 2) return;
+            try {
+              const barcodes = await detector.detect(videoEl);
+              if (barcodes && barcodes.length > 0 && barcodes[0].rawValue) {
+                const code = barcodes[0].rawValue.trim();
+                applyDetectedBarcode(code);
+              }
+            } catch (_) {}
+          }, 350);
+          return;
+        } catch (err) {
+          console.warn('Gagal membuka live camera barcode:', err);
+        }
+      }
+
+      // Fallback ke mode foto barcode jika browser tidak mendukung live BarcodeDetector
+      if (liveBox) liveBox.classList.add('hidden');
+      if (fallbackBox) fallbackBox.classList.remove('hidden');
+    }
+
+    function closeBarcodeScannerModal() {
+      clearInterval(barcodeScanInterval);
+      barcodeScanInterval = null;
+      if (barcodeStream) {
+        barcodeStream.getTracks().forEach((track) => track.stop());
+        barcodeStream = null;
+      }
+      const videoEl = document.getElementById('barcodeVideoPreview');
+      if (videoEl) videoEl.srcObject = null;
+
+      const modal = document.getElementById('barcodeScannerModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function applyDetectedBarcode(code) {
+      const barcodeInput = document.getElementById('barcodeInput');
+      if (barcodeInput) {
+        barcodeInput.value = code;
+      }
+      closeBarcodeScannerModal();
+      showToast(`✅ Barcode terdeteksi: ${code}`);
+    }
+
+    function setupBarcodeFallbackUploader() {
+      const fallbackInput = document.getElementById('barcodePhotoFallbackInput');
+      if (!fallbackInput) return;
+
+      fallbackInput.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+
+        const apiKey = getActiveApiKey();
+        if (!apiKey) {
+          closeBarcodeScannerModal();
+          toggleApiKeyModal(true, 'Masukkan Gemini API Key untuk membaca angka barcode dari foto.');
+          return;
+        }
+
+        try {
+          showToast('🔍 Membaca angka barcode dari foto...');
+          const compressed = await compressImageToJpeg(file, 1024, 0.85);
+          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{
+                role: 'user',
+                parts: [
+                  { text: 'Baca angka barcode (EAN/UPC) yang terlihat di foto ini. Balas HANYA deretan angkanya saja tanpa spasi atau teks lain. Jika tidak terlihat barcode, balas TIDAK_ADA.' },
+                  { inlineData: { mimeType: compressed.mimeType, data: compressed.base64 } }
+                ]
+              }],
+              generationConfig: { temperature: 0 }
+            })
+          });
+          const json = await res.json();
+          const detected = (json?.candidates?.[0]?.content?.parts?.[0]?.text || '').replace(/[^0-9]/g, '');
+          if (detected && detected.length >= 6) {
+            applyDetectedBarcode(detected);
+          } else {
+            showToast('⚠️ Angka barcode tidak terbaca jelas, coba foto lebih dekat.');
+          }
+        } catch (err) {
+          showToast('❌ Gagal membaca foto barcode.');
+        } finally {
+          fallbackInput.value = '';
+        }
+      });
+    }
+
+    async function fetchOpenFoodFactsReference(barcode, productNameQuery) {
+      const fields = 'product_name,brands,ingredients_text,ingredients_text_id,allergens_tags,nutriments,nutriscore_grade,nova_group';
+      try {
+        // 1. Prioritas lookup berdasarkan nomor barcode
+        if (barcode && barcode.length >= 6) {
+          const url = `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(barcode)}.json?fields=${fields}`;
+          const res = await fetch(url);
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.status === 1 && data.product) {
+              return formatOpenFoodProduct(data.product, barcode);
+            }
+          }
+        }
+
+        // 2. Cadangan pencarian berdasarkan nama produk jika barcode kosong/tidak ditemukan
+        if (productNameQuery && productNameQuery.length >= 3) {
+          const searchUrl = `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(productNameQuery)}&search_simple=1&action=process&json=1&page_size=1&fields=${fields}`;
+          const res = await fetch(searchUrl);
+          if (res.ok) {
+            const data = await res.json();
+            if (data && Array.isArray(data.products) && data.products.length > 0) {
+              return formatOpenFoodProduct(data.products[0], barcode || '-');
+            }
+          }
+        }
+      } catch (err) {
+        console.warn('Open Food Facts tidak dapat diakses:', err);
+      }
+      return null;
+    }
+
+    function formatOpenFoodProduct(p, barcode) {
+      const n = p.nutriments || {};
+      const ingredients = p.ingredients_text_id || p.ingredients_text || '';
+      const allergens = Array.isArray(p.allergens_tags)
+        ? p.allergens_tags.map((a) => a.replace(/^en:/, '').replace(/-/g, ' ')).join(', ')
+        : '';
+
+      if (!ingredients && !p.product_name && n['sugars_100g'] == null && n['sodium_100g'] == null) {
+        return null;
+      }
+
+      return {
+        barcode,
+        name: p.product_name || 'Produk Terdaftar',
+        brands: p.brands || '-',
+        ingredients: ingredients || 'Tidak tercantum di database',
+        allergens: allergens || 'Tidak tercantum',
+        sugars100g: n['sugars_100g'] != null ? `${n['sugars_100g']}g` : 'N/A',
+        salt100g: n['salt_100g'] != null ? `${n['salt_100g']}g` : 'N/A',
+        sodium100g: n['sodium_100g'] != null ? `${Math.round(Number(n['sodium_100g']) * 1000)}mg` : 'N/A',
+        saturatedFat100g: n['saturated-fat_100g'] != null ? `${n['saturated-fat_100g']}g` : 'N/A',
+        energyKcal100g: n['energy-kcal_100g'] != null ? `${n['energy-kcal_100g']} kkal` : 'N/A',
+        nutriScore: p.nutriscore_grade ? p.nutriscore_grade.toUpperCase() : '-',
+        novaGroup: p.nova_group || '-'
+      };
+    }
+
+    // =========================================================================
     // 5. PANDUAN GIZI & PEMANGGILAN GEMINI AI
     // =========================================================================
     function getAgeNutritionGuideline(ageGroup, effectiveGender) {
@@ -1212,7 +1469,14 @@
       const effectiveGender = getEffectiveGenderLabel();
       const ageGuideline = getAgeNutritionGuideline(selectedAge, effectiveGender);
       const userProductHint = (document.getElementById('productNameInput')?.value || '').trim();
+      const userBarcodeHint = (document.getElementById('barcodeInput')?.value || '').replace(/[^0-9]/g, '').trim();
       const allergyListText = selectedAllergies.length > 0 ? selectedAllergies.join(', ') : 'Tidak ada';
+
+      // Tarik data tambahan dari Open Food Facts API jika tersedia
+      const offData = await fetchOpenFoodFactsReference(userBarcodeHint, userProductHint);
+      const offContextBlock = offData
+        ? `\n- DATA REFERENSI OPEN FOOD FACTS (Database Produk Global):\n  * Nama Terdaftar: ${offData.name} (Merek: ${offData.brands}, Barcode: ${offData.barcode})\n  * Komposisi Tercatat: ${offData.ingredients}\n  * Alergen Tercatat: ${offData.allergens}\n  * Nilai Gizi per 100g: Energi ${offData.energyKcal100g}, Gula ${offData.sugars100g}, Natrium ${offData.sodium100g} (Garam ${offData.salt100g}), Lemak Jenuh ${offData.saturatedFat100g}\n  * Nutri-Score: ${offData.nutriScore} | NOVA Group: ${offData.novaGroup}\nGunakan data Open Food Facts di atas sebagai referensi tambahan untuk memverifikasi dan memperkaya hasil pembacaan foto.`
+        : '';
 
       const systemInstruction = `Kamu adalah Ahli Gizi Klinis & Keamanan Pangan Indonesia. Tugasmu menganalisis foto label komposisi makanan kemasan ATAU foto makanan/jajanan langsung (tanpa kemasan) berdasarkan profil konsumen.
 Selalu balas HANYA dalam format JSON valid tanpa markdown atau teks tambahan di luar JSON dengan skema tepat berikut:
@@ -1236,6 +1500,7 @@ Selalu balas HANYA dalam format JSON valid tanpa markdown atau teks tambahan di 
 - Riwayat Alergi Konsumen: ${allergyListText}
 - Panduan Keamanan Gizi Profil: ${ageGuideline}
 ${userProductHint ? `- Petunjuk Nama Makanan/Produk dari Pengguna: "${userProductHint}"` : ''}
+${userBarcodeHint ? `- Kode Barcode Kemasan dari Pengguna: "${userBarcodeHint}"` : ''}${offContextBlock}
 
 Jika foto berupa label komposisi, baca daftar bahan dan nilai gizi. Jika foto berupa makanan langsung (jajanan/masakan tanpa kemasan), identifikasi jenis makanannya dan perkirakan komposisi umum serta risikonya.`;
 
@@ -1324,7 +1589,8 @@ Jika foto berupa label komposisi, baca daftar bahan dan nilai gizi. Jika foto be
         timestamp: new Date().toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
         profileLabel: `${effectiveGender} • ${selectedAge}`,
         userAllergies: [...selectedAllergies],
-        productName: parsedResult.productName || userProductHint || 'Makanan / Produk Terpindai',
+        hasOpenFoodFacts: Boolean(offData),
+        productName: parsedResult.productName || (offData ? offData.name : '') || userProductHint || 'Makanan / Produk Terpindai',
         status: (parsedResult.status || 'BATASI').toUpperCase(),
         score: Math.min(10, Math.max(1, Number(parsedResult.score) || 5)),
         summary: parsedResult.summary || 'Tidak ada ringkasan.',
@@ -1350,6 +1616,7 @@ Jika foto berupa label komposisi, baca daftar bahan dan nilai gizi. Jika foto be
       const scoreBox = document.getElementById('scoreBox');
       const profileTag = document.getElementById('resultProfileTag');
       const allergyTag = document.getElementById('resultAllergyTag');
+      const offTag = document.getElementById('resultOffTag');
 
       if (!resultSection) return;
 
@@ -1361,6 +1628,13 @@ Jika foto berupa label komposisi, baca daftar bahan dan nilai gizi. Jika foto be
           ? data.userAllergies.join(', ')
           : 'Tidak ada';
         allergyTag.textContent = `Alergi : ${allergyText}`;
+      }
+      if (offTag) {
+        if (data.hasOpenFoodFacts) {
+          offTag.classList.remove('hidden');
+        } else {
+          offTag.classList.add('hidden');
+        }
       }
 
       document.getElementById('productNameText').textContent = data.productName;
@@ -1711,6 +1985,7 @@ Jika foto berupa label komposisi, baca daftar bahan dan nilai gizi. Jika foto be
       updateInstallButtonVisibility();
       setupProfileSelectors();
       setupImageUploader();
+      setupBarcodeFallbackUploader();
       setupSupportQrisModal();
       renderHistoryList();
 
