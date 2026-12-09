@@ -142,12 +142,32 @@
 
         <div class="space-y-2">
           <label for="apiKeyInput" class="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider">Masukkan API Key dari Google AI Studio</label>
-          <input
-            type="password"
-            id="apiKeyInput"
-            placeholder="Tempel kode API key (AIza... / AQ...)"
-            class="w-full px-3.5 py-2.5 rounded-2xl text-xs font-mono text-slate-800 bg-slate-50 border border-slate-200 focus:outline-none focus:border-sage-500 focus:bg-white transition"
-          />
+          <div class="relative flex items-center">
+            <input
+              type="password"
+              id="apiKeyInput"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Tempel kode API key (AIza... / AQ...)"
+              class="w-full pl-3.5 pr-11 py-2.5 rounded-2xl text-xs font-mono text-slate-800 bg-slate-50 border border-slate-200 focus:outline-none focus:border-sage-500 focus:bg-white transition"
+            />
+            <button
+              type="button"
+              id="btnToggleApiKeyVisibility"
+              onclick="toggleApiKeyVisibility()"
+              title="Tampilkan / Sembunyikan API Key"
+              aria-label="Tampilkan atau sembunyikan API Key"
+              class="absolute right-2 p-1.5 rounded-xl text-slate-400 hover:text-sage-700 hover:bg-slate-200/70 transition"
+            >
+              <svg id="eyeIconShow" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+              <svg id="eyeIconHide" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
+              </svg>
+            </button>
+          </div>
           <div id="apiKeyInlineError" class="hidden px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-semibold flex items-start gap-1.5 leading-snug">
             <span class="shrink-0">⚠️</span>
             <span id="apiKeyInlineErrorText">Pesan error API Key</span>
@@ -1051,6 +1071,11 @@
 
       if (show) {
         if (input) {
+          input.type = 'password';
+          const eyeShow = document.getElementById('eyeIconShow');
+          const eyeHide = document.getElementById('eyeIconHide');
+          if (eyeShow) eyeShow.classList.remove('hidden');
+          if (eyeHide) eyeHide.classList.add('hidden');
           input.value = getActiveApiKey();
           input.classList.remove('border-rose-500', 'bg-rose-50/40');
         }
@@ -1066,6 +1091,23 @@
         modal.classList.remove('hidden');
       } else {
         modal.classList.add('hidden');
+      }
+    }
+
+    function toggleApiKeyVisibility() {
+      const input = document.getElementById('apiKeyInput');
+      const eyeShow = document.getElementById('eyeIconShow');
+      const eyeHide = document.getElementById('eyeIconHide');
+      if (!input) return;
+
+      if (input.type === 'password') {
+        input.type = 'text';
+        if (eyeShow) eyeShow.classList.add('hidden');
+        if (eyeHide) eyeHide.classList.remove('hidden');
+      } else {
+        input.type = 'password';
+        if (eyeShow) eyeShow.classList.remove('hidden');
+        if (eyeHide) eyeHide.classList.add('hidden');
       }
     }
 
@@ -1113,7 +1155,9 @@
       }
 
       try {
-        const testRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(rawVal)}`);
+        const testRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(rawVal)}`, {
+          cache: 'no-store'
+        });
         if (!testRes.ok) {
           let errReason = 'API Key ditolak oleh server Google. Periksa kembali kode API Key kamu.';
           try {
@@ -1125,13 +1169,14 @@
           throw new Error(errReason);
         }
 
+        // Ganti sepenuhnya API key lama dengan yang baru
+        localStorage.removeItem(API_KEY_STORAGE);
         localStorage.setItem(API_KEY_STORAGE, rawVal);
+        window.GEMINI_API_KEY = rawVal;
         updateApiKeyBadge();
         toggleApiKeyModal(false);
-        showToast('✅ API Key aktif & berhasil disimpan!');
+        showToast('✅ API Key baru aktif & berhasil disimpan!');
       } catch (err) {
-        localStorage.removeItem(API_KEY_STORAGE);
-        updateApiKeyBadge();
         setApiKeyInlineError(err.message || 'API Key tidak valid atau gagal terhubung.');
         input.focus();
       } finally {
@@ -1144,6 +1189,7 @@
 
     function removeSavedApiKey() {
       localStorage.removeItem(API_KEY_STORAGE);
+      window.GEMINI_API_KEY = '';
       const input = document.getElementById('apiKeyInput');
       if (input) input.value = '';
       setApiKeyInlineError('');
