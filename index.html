@@ -358,6 +358,71 @@
     <!-- MAIN VIEW 1: PINDAI SNACK -->
     <main id="viewScan" class="flex-1 px-4 pt-4 pb-10 space-y-4">
 
+      <!-- Banner Pratinjau Instan / Mode Demo (Otomatis hilang jika API Key aktif) -->
+      <section id="demoPromoCard" class="rounded-3xl p-4 bg-amber-50/90 border border-amber-300/80 shadow-sm space-y-3">
+        <div class="flex items-center justify-between gap-3">
+          <div class="space-y-1 min-w-0">
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-extrabold tracking-wider uppercase">
+              PRATINJAU INSTAN
+            </span>
+            <h3 class="text-sm font-extrabold text-slate-800 leading-snug">Coba tanpa API Key?</h3>
+            <p class="text-[11px] text-slate-600 leading-relaxed">
+              Lihat simulasi hasil analisis gizi &amp; komposisi makanan secara langsung.
+            </p>
+          </div>
+          <button
+            type="button"
+            onclick="toggleDemoSampleDrawer()"
+            class="shrink-0 py-2.5 px-3.5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold shadow-sm transition flex items-center gap-1.5 active:scale-95"
+          >
+            <span>✨</span>
+            <span>Mode Demo</span>
+          </button>
+        </div>
+
+        <!-- Pilihan 3 Contoh Simulasi (Muncul saat tombol Mode Demo diklik) -->
+        <div id="demoSampleDrawer" class="hidden pt-2.5 border-t border-amber-200/80 space-y-2">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-amber-900">Pilih Contoh Simulasi Produk:</p>
+          <div class="grid grid-cols-1 gap-1.5">
+            <button
+              type="button"
+              onclick="runDemoSample(0)"
+              class="w-full p-2.5 rounded-2xl bg-white hover:bg-emerald-50 border border-amber-200 text-left flex items-center justify-between gap-2 transition"
+            >
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-slate-800 truncate">🥛 Susu UHT Full Cream Tawar (200 ml)</p>
+                <p class="text-[10px] text-slate-500 truncate">Profil: Anak (5–11 Tahun) • Tanpa Gula Tambahan</p>
+              </div>
+              <span class="shrink-0 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">Skor 9/10</span>
+            </button>
+
+            <button
+              type="button"
+              onclick="runDemoSample(1)"
+              class="w-full p-2.5 rounded-2xl bg-white hover:bg-amber-100/60 border border-amber-200 text-left flex items-center justify-between gap-2 transition"
+            >
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-slate-800 truncate">🍪 Biskuit Cokelat Krim Kemasan</p>
+                <p class="text-[10px] text-slate-500 truncate">Profil: Balita (1–5 Tahun) • Gula &amp; Lemak Jenuh</p>
+              </div>
+              <span class="shrink-0 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">Skor 5/10</span>
+            </button>
+
+            <button
+              type="button"
+              onclick="runDemoSample(2)"
+              class="w-full p-2.5 rounded-2xl bg-white hover:bg-rose-50 border border-amber-200 text-left flex items-center justify-between gap-2 transition"
+            >
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-slate-800 truncate">🥤 Minuman Teh Kemasan Manis + Pemanis</p>
+                <p class="text-[10px] text-slate-500 truncate">Profil: Ibu Hamil • Tinggi Gula &amp; Pemanis Buatan</p>
+              </div>
+              <span class="shrink-0 px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-extrabold">Skor 3/10</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
       <!-- 1. Profil Pengguna -->
       <section class="bg-white rounded-3xl p-4 shadow-sm border border-cream-200 space-y-3.5">
         <div class="flex items-center gap-2">
@@ -755,6 +820,16 @@
     function updateApiKeyBadge() {
       const key = getActiveApiKey();
       const btn = document.getElementById('btnOpenApiModal');
+      const demoCard = document.getElementById('demoPromoCard');
+
+      if (demoCard) {
+        if (key) {
+          demoCard.classList.add('hidden');
+        } else {
+          demoCard.classList.remove('hidden');
+        }
+      }
+
       if (!btn) return;
 
       if (key) {
@@ -764,6 +839,120 @@
         btn.title = 'Gemini API Key Belum Diisi / Gagal (Klik untuk atur)';
         btn.className = 'w-9 h-9 rounded-xl bg-rose-500 text-white hover:bg-rose-600 border border-rose-300 flex items-center justify-center shadow-sm transition active:scale-95';
       }
+    }
+
+    function toggleDemoSampleDrawer() {
+      const drawer = document.getElementById('demoSampleDrawer');
+      if (!drawer) return;
+      drawer.classList.toggle('hidden');
+    }
+
+    function runDemoSample(index) {
+      const demoSamples = [
+        {
+          productName: '[DEMO] Susu UHT Full Cream Tawar (200 ml)',
+          profileLabel: 'Laki-laki • Anak (5–11 Tahun)',
+          userAllergies: ['Susu'],
+          hasOpenFoodFacts: true,
+          status: 'AMAN',
+          score: 9,
+          summary: 'Susu UHT murni 100% tanpa tambahan gula pasir maupun perisa sintetis. Sangat baik untuk membantu memenuhi kebutuhan kalsium dan protein harian anak usia sekolah, namun perlu dihindari bila anak memiliki alergi protein susu sapi.',
+          watchIngredients: [
+            {
+              name: 'Laktosa & Protein Susu Sapi',
+              reason: 'Merupakan alergen utama yang sesuai dengan profil alergi Susu; aman dikonsumsi hanya jika tidak mengalami intoleransi atau alergi susu.'
+            }
+          ],
+          positivePoints: [
+            '100% susu sapi segar tanpa tambahan sukrosa/gula pasir.',
+            'Sumber kalsium, fosfor, dan protein hewani berkualitas tinggi untuk pertumbuhan tulang.',
+            'Kadar natrium alami rendah (sekitar 95 mg per kotak 200 ml).'
+          ],
+          negativePoints: [
+            'Mengandung lemak jenuh alami dari susu full cream sehingga tetap perlu dibatasi maksimal 1–2 kotak per hari.'
+          ],
+          detectedAllergens: ['Susu'],
+          servingAdvice: 'Sajikan 1 kotak (200 ml) sebagai pendamping sarapan atau bekal sekolah. Jika anak alergi susu sapi, ganti dengan susu kedelai fortifikasi kalsium tanpa gula.'
+        },
+        {
+          productName: '[DEMO] Biskuit Cokelat Krim Kemasan (4 Keping / 38g)',
+          profileLabel: 'Perempuan • Balita (1–5 Tahun)',
+          userAllergies: [],
+          hasOpenFoodFacts: true,
+          status: 'BATASI',
+          score: 5,
+          summary: 'Biskuit manis dengan krim cokelat yang mengandung gula tambahan cukup tinggi (14g per takaran saji) dan lemak nabati terhidrogenasi. Boleh dikonsumsi sesekali sebagai camilan selingan dalam porsi kecil, bukan untuk konsumsi harian.',
+          watchIngredients: [
+            {
+              name: 'Gula Pasir & Sirup Fruktosa (14g/saji)',
+              reason: 'Satu porsi saja sudah mendekati batas maksimal gula harian balita (<15–20g/hari).'
+            },
+            {
+              name: 'Minyak Nabati / Lemak Reroti',
+              reason: 'Tinggi lemak jenuh yang kurang optimal bila dikonsumsi terlalu sering pada masa tumbuh kembang.'
+            }
+          ],
+          positivePoints: [
+            'Diperkaya vitamin B1, B2, dan zat besi dalam jumlah ringan.',
+            'Tekstur renyah yang mudah lumer saat dikunyah balita.'
+          ],
+          negativePoints: [
+            'Kandungan gula menyumbang lebih dari 35% total kalori per sajian.',
+            'Rendah serat pangan sehingga cepat menimbulkan rasa lapar kembali.'
+          ],
+          detectedAllergens: ['Gluten', 'Susu', 'Kedelai'],
+          servingAdvice: 'Batasi cukup 1–2 keping sekali makan dan dampingi dengan air putih atau potongan buah segar untuk menyeimbangkan asupan serat.'
+        },
+        {
+          productName: '[DEMO] Minuman Teh Kemasan Rasa Buah + Pemanis Buatan (350 ml)',
+          profileLabel: 'Perempuan • Ibu Hamil • Dewasa (19–59 Tahun)',
+          userAllergies: [],
+          hasOpenFoodFacts: true,
+          status: 'HINDARI',
+          score: 3,
+          summary: 'Mengandung kombinasi gula tinggi (26g per botol), pemanis buatan (asesulfam-K & sukralosa), serta ekstrak teh berkafein. Sebaiknya dihindari oleh ibu hamil karena dapat memicu lonjakan gula darah dan menambah asupan kafein harian.',
+          watchIngredients: [
+            {
+              name: 'Pemanis Buatan (Asesulfam-K & Sukralosa)',
+              reason: 'Pemanis sintetis sebaiknya dihindari atau sangat dibatasi selama masa kehamilan.'
+            },
+            {
+              name: 'Gula Cair (26g per botol)',
+              reason: 'Lebih dari setengah batas maksimal gula harian (50g/hari) dalam sekali minum dan meningkatkan risiko diabetes gestasional.'
+            },
+            {
+              name: 'Ekstrak Teh (Kafein)',
+              reason: 'Kafein berlebih pada ibu hamil dapat memengaruhi penyerapan zat besi dan detak jantung janin.'
+            }
+          ],
+          positivePoints: [
+            'Mengandung sedikit antioksidan polifenol dari ekstrak daun teh.'
+          ],
+          negativePoints: [
+            'Tinggi gula sederhana tanpa kandungan serat, protein, maupun vitamin esensial.',
+            'Menggunakan perisa dan pengatur keasaman sintetis.'
+          ],
+          detectedAllergens: [],
+          servingAdvice: 'Sebaiknya ganti dengan air mineral dingin, infused water irisan lemon/stroberi, atau air kelapa murni tanpa tambahan gula.'
+        }
+      ];
+
+      const selected = demoSamples[index] || demoSamples[0];
+      const reportRecord = {
+        ...selected,
+        id: Date.now(),
+        timestamp: new Date().toLocaleString('id-ID', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        })
+      };
+
+      lastReportData = reportRecord;
+      renderAnalysisResult(reportRecord);
+      showToast('✨ Menampilkan pratinjau hasil Mode Demo!');
     }
 
     function toggleApiKeyModal(show, inlineErrorMsg = '') {
