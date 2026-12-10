@@ -1614,23 +1614,33 @@
         try {
           showToast('🔍 Membaca angka barcode dari foto...');
           const compressed = await compressImageToJpeg(file, 1024, 0.85);
-          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
-          const res = await fetch(endpoint, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{
-                role: 'user',
-                parts: [
-                  { text: 'Baca angka nomor barcode (EAN/UPC) yang terlihat pada gambar ini. Balas HANYA angkanya saja tanpa spasi atau teks lain. Jika tidak ada barcode, balas NONE.' },
-                  { inlineData: { mimeType: compressed.mimeType, data: compressed.base64 } }
-                ]
-              }],
-              generationConfig: { temperature: 0 }
-            })
-          });
-          const json = await res.json();
-          const detected = (json?.candidates?.[0]?.content?.parts?.[0]?.text || '').replace(/\D/g, '');
+          const fallbackModels = ['gemini-3.8-flash', 'gemini-3-flash-preview', 'gemini-2.5-flash'];
+          let detected = '';
+
+          for (const modelName of fallbackModels) {
+            try {
+              const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
+              const res = await fetch(endpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  contents: [{
+                    role: 'user',
+                    parts: [
+                      { text: 'Baca angka nomor barcode (EAN/UPC) yang terlihat pada gambar ini. Balas HANYA angkanya saja tanpa spasi atau teks lain. Jika tidak ada barcode, balas NONE.' },
+                      { inlineData: { mimeType: compressed.mimeType, data: compressed.base64 } }
+                    ]
+                  }],
+                  generationConfig: { temperature: 0 }
+                })
+              });
+              if (!res.ok) continue;
+              const json = await res.json();
+              detected = (json?.candidates?.[0]?.content?.parts?.[0]?.text || '').replace(/\D/g, '');
+              if (detected) break;
+            } catch (_) {}
+          }
+
           if (detected && detected.length >= 6) {
             const barcodeInput = document.getElementById('barcodeInput');
             if (barcodeInput) barcodeInput.value = detected;
@@ -1943,7 +1953,30 @@ ${offContextPrompt}
 
 Jika foto berupa label komposisi, baca daftar bahan dan nilai gizi. Jika foto berupa makanan langsung (jajanan/masakan tanpa kemasan), identifikasi jenis makanannya dan perkirakan komposisi umum serta risikonya.`;
 
-      const modelsToTry = ['gemini-3-flash-preview', 'gemini-2.5-flash', 'gemini-2.0-flash'];
+      // Daftar model terbaru dengan fallback otomatis + deteksi dinamis dari akun API Key jika diperlukan
+      let modelsToTry = ['gemini-3.8-flash', 'gemini-3-flash-preview', 'gemini-2.5-flash'];
+      try {
+        const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`, {
+          cache: 'no-store'
+        });
+        if (listRes.ok) {
+          const listData = await listRes.json();
+          const availableFlash = (listData.models || [])
+            .filter((m) =>
+              Array.isArray(m.supportedGenerationMethods) &&
+              m.supportedGenerationMethods.includes('generateContent') &&
+              /gemini-.*flash/i.test(m.name || '') &&
+              !/2\.0-flash/i.test(m.name || '')
+            )
+            .map((m) => m.name.replace(/^models\//, ''))
+            .sort((a, b) => b.localeCompare(a));
+
+          if (availableFlash.length > 0) {
+            modelsToTry = Array.from(new Set([...modelsToTry, ...availableFlash]));
+          }
+        }
+      } catch (_) {}
+
       let parsedResult = null;
       let lastError = null;
 
